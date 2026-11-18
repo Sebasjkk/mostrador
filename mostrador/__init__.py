@@ -11,5 +11,5 @@ Corriendo desde el codigo fuente queda "0.0-dev", que nunca se actualiza sola.
 
 NOMBRE = "Mostrador"
 VERSION = "0.0-dev"
-REPO = "SebastianCocucci1/mostrador"     # de donde se bajan las actualizaciones (Releases)
+REPO = "Sebasjkk/mostrador"              # de donde se bajan las actualizaciones (Releases)
 PUERTO = 8642                            # fijo: asi una segunda copia encuentra a la primera
