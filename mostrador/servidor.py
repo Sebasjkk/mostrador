@@ -25,8 +25,8 @@ from pathlib import Path
 from flask import Flask, abort, jsonify, request, send_from_directory
 from werkzeug.serving import make_server
 
-from . import NOMBRE, VERSION, config, excel, fotos, precios, respaldos, tareas
-from .productos import caminos_categorias, cuerpo_stock, nombre, numero, precio, resumen, slug
+from . import NOMBRE, VERSION, alta, config, excel, fotos, marcas, portadas, precios, respaldos, tareas
+from .productos import caminos_categorias, compacto, cuerpo_stock, nombre, numero, precio, resumen, slug
 from .tiendanube import ErrorApi, Tiendanube, canjear_codigo, limpiar_conexion, link_autorizar
 
 
@@ -46,6 +46,7 @@ class Estado:
         self.listas = {}        # id -> {"ruta", "nombre", "doc"}
         self.vistas = {}        # id -> vista previa de precios
         self.planillas = {}     # id -> comparacion de excel
+        self.altas = {}         # id -> {"ruta", "nombre", "clave", "marca", "disenos", "avisos", "plan"}
         self.conectar_guardada()
 
     def conectar_guardada(self):
@@ -141,6 +142,15 @@ def crear_app(actualizador=None, al_cerrar=None):
         return r
 
     # ------------------------------------------------------------ conexion
+    @app.get("/altafoto/<aid>/<archivo>")
+    def alta_foto(aid, archivo):
+        # fotos sacadas de los PDF de proveedores, para la vista previa (sin clave: <img> no manda headers;
+        # solo sirve archivos de esa carpeta y el Host ya se controla arriba)
+        carpeta = config.carpeta("altas") / "fotos" / Path(aid).name
+        r = send_from_directory(carpeta, Path(archivo).name)
+        r.headers["Cache-Control"] = "no-store"
+        return r
+
     @app.get("/api/estado")
     def estado():
         if est.tn and not (est.tienda or {}).get("nombre"):
@@ -482,6 +492,123 @@ def crear_app(actualizador=None, al_cerrar=None):
             est.cargar(forzar=True)
             return r
         return tarea_json(tareas.lanzar(f"Actualizar {len(elegidos)} precios", trabajo))
+
+    # ------------------------------------------------------------ cargar marca
+    def regla_de(d):
+        regla = dict(d or {})
+        for k in ("multiplicador", "iva", "cotizacion", "redondeo"):
+            if regla.get(k) not in (None, ""):
+                regla[k] = numero(regla[k])
+        regla["descuentos"] = [numero(x) for x in regla.get("descuentos") or [] if str(x).strip()]
+        return regla
+
+    def alta_de(d):
+        a = est.altas.get(d.get("alta_id"))
+        if not a:
+            raise ValueError("La lista ya no está cargada. Volvé a subir el archivo.")
+        return a
+
+    def marca_json(m):
+        return {"clave": marcas.clave(m), "marca": m.MARCA, "titulo": getattr(m, "TITULO", m.MARCA),
+                "puede_cargar": bool(m.leer)}
+
+    @app.post("/api/alta/archivo")
+    def alta_archivo():
+        f = request.files.get("archivo")
+        ruta = guardar_subida(f, (".pdf", ".xlsx", ".xlsm", ".csv"))
+        m = marcas.detectar(ruta)
+        aid = uuid.uuid4().hex[:10]
+        est.altas[aid] = {"ruta": ruta, "nombre": f.filename, "disenos": None}
+        return jsonify(alta_id=aid, nombre=f.filename, detectada=marca_json(m) if m else None,
+                       opciones=marcas.lista_para_elegir(), contacto=marcas.CONTACTO,
+                       reglas={x["clave"]: config.preferencia(f"regla_alta_{x['clave']}")
+                               for x in marcas.lista_para_elegir()},
+                       recorte=portadas.disponible())
+
+    @app.post("/api/alta/leer")
+    def alta_leer():
+        d = cuerpo()
+        aid = d.get("alta_id")
+        a = alta_de(d)
+        m = marcas.por_nombre(d.get("clave") or "")
+        if not m.leer:
+            raise ValueError(f"Mostrador todavía no sabe cargar productos de {m.MARCA}.")
+        productos = est.cargar(forzar=True)
+        existentes = {compacto(v.get("sku") or "") for p in productos for v in p.get("variants") or []} - {""}
+        carpeta = config.carpeta("altas") / "fotos" / aid
+
+        def trabajo(t):
+            def avance(texto, hecho=None, total=None):
+                t.avance(t.hecho if hecho is None else hecho, total, texto)
+            disenos, avisos = m.leer(a["ruta"], existentes, avance, carpeta)
+            a.update(disenos=disenos, avisos=avisos, clave=marcas.clave(m), marca=m.MARCA)
+            t.anotar(f"{len(disenos)} publicaciones nuevas, {sum(len(x['variantes']) for x in disenos)} variantes")
+            return {"publicaciones": len(disenos), "avisos": avisos}
+        return tarea_json(tareas.lanzar(f"Leer la lista de {getattr(m, 'TITULO', m.MARCA)}", trabajo))
+
+    @app.post("/api/alta/vista")
+    def alta_vista():
+        d = cuerpo()
+        a = alta_de(d)
+        if a.get("disenos") is None:
+            raise ValueError("Primero hay que leer la lista.")
+        if d.get("regla") is not None:
+            config.guardar_preferencia(f"regla_alta_{a['clave']}", d["regla"])
+        plan = alta.armar(a["disenos"], est.cargar(), est.categorias, regla_de(d.get("regla")),
+                          d.get("asignacion") or None, config.preferencia(f"alta_descartados_{a['clave']}", []))
+        a["plan"] = {p["id"]: p for p in plan["publicaciones"]}
+        aid = d.get("alta_id")
+        for p in plan["publicaciones"]:
+            p["miniaturas"] = [f if f.startswith("http") else f"/altafoto/{aid}/{Path(f).name}" for f in p["fotos"][:4]]
+        cats = sorted(({"id": cid, "nombre": camino} for cid, camino in est.caminos().items()),
+                      key=lambda c: c["nombre"].lower())
+        return jsonify(publicaciones=plan["publicaciones"], avisos=a["avisos"] + plan["avisos"], categorias=cats,
+                       marca=a["marca"])
+
+    @app.post("/api/alta/cargar")
+    def alta_cargar():
+        tn = est.requiere_tn()
+        d = cuerpo()
+        a = alta_de(d)
+        padres = {c["id"]: c.get("parent") for c in est.categorias}
+        elegidas = []
+        for pid, cambios in (d.get("elegidas") or {}).items():
+            p = (a.get("plan") or {}).get(pid)
+            if not p:
+                continue
+            p = dict(p)
+            if (cambios or {}).get("nombre", "").strip():
+                p["nombre"] = cambios["nombre"].strip()
+            if cambios and "categoria" in cambios:
+                cats, cid = [], int(cambios["categoria"] or 0)
+                while cid and cid not in cats:
+                    cats.append(cid)
+                    cid = padres.get(cid)
+                p["categorias"] = sorted(cats)
+            elegidas.append(p)
+        if not elegidas:
+            raise ValueError("No elegiste ninguna publicación.")
+        # lo que no eligio queda anotado: la proxima vez de esta marca aparece sin elegir
+        clave_d = f"alta_descartados_{a['clave']}"
+        no_elegidas = {v["codigo"] for pid, p in a["plan"].items() if pid not in (d.get("elegidas") or {})
+                       for v in p["variantes"]}
+        config.guardar_preferencia(clave_d, sorted(set(config.preferencia(clave_d, [])) | no_elegidas))
+
+        def trabajo(t):
+            r = alta.crear(tn, elegidas, t, a["marca"], ocultos=bool(d.get("ocultos")))
+            est.cargar(forzar=True)
+            return r
+        return tarea_json(tareas.lanzar(f"Cargar {len(elegidas)} productos de {a['marca']}", trabajo))
+
+    @app.post("/api/alta/enviar")
+    def alta_enviar():
+        """Deja una copia del archivo en Documentos/Mostrador/Para enviar, para mandarlo."""
+        a = alta_de(cuerpo())
+        destino = config.carpeta_exportaciones() / "Para enviar"
+        destino.mkdir(exist_ok=True)
+        copia = destino / Path(a["nombre"]).name
+        copia.write_bytes(Path(a["ruta"]).read_bytes())
+        return jsonify(ruta=str(copia))
 
     # ------------------------------------------------------------ excel
     @app.post("/api/excel/exportar")

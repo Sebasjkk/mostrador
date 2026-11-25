@@ -325,6 +325,7 @@ const MENU = [
   { ruta: "inicio", texto: "Inicio", icono: "inicio" },
   { ruta: "productos", texto: "Productos", icono: "caja" },
   { ruta: "nuevo", texto: "Nuevo producto", icono: "mas" },
+  { ruta: "marca", texto: "Cargar marca", icono: "subir" },
   { grupo: "Herramientas" },
   { ruta: "precios", texto: "Actualizar precios", icono: "etiqueta" },
   { ruta: "excel", texto: "Edición con Excel", icono: "planilla" },
@@ -1414,6 +1415,261 @@ async function paginaPrecios(el) {
 }
 
 /* =====================================================================
+   Cargar marca: productos nuevos desde la lista del proveedor
+   ===================================================================== */
+const nuevaSesionMarca = () => ({
+  paso: 1, archivo: null, clave: "", regla: null, plan: null, filtro: "elegidas", ocultos: false,
+  asignacion: {}, sel: {}, cat: {}, abiertas: new Set(),
+});
+let MK = nuevaSesionMarca();
+
+const reglaMarca = (clave) => {
+  const r = (MK.archivo?.reglas || {})[clave] || guardado.leer("regla", null) || {};
+  return { descuentos: (r.descuentos || []).map(String), multiplicador: r.multiplicador ?? "", iva: r.iva ?? "",
+           cotizacion: r.cotizacion ?? "", redondeo: String(r.redondeo ?? "100"), modo_redondeo: r.modo_redondeo || "cercano" };
+};
+
+function pasosMarca() {
+  const nombres = ["La lista", "El precio", "Revisar y cargar"];
+  return `<div class="pasos">${nombres.map((n, i) => {
+    const k = i + 1;
+    const cls = k < MK.paso ? "hecho" : k === MK.paso ? "actual" : "";
+    return `<div class="paso ${cls}"><span class="n">${k < MK.paso ? ico("check") : k}</span><span>${n}</span>${k < 3 ? '<span class="linea"></span>' : ""}</div>`;
+  }).join("")}</div>`;
+}
+
+/* Lo que se le muestra a la persona cuando la marca no se puede cargar sola. */
+function cajaContacto(A, texto) {
+  return `<div class="aviso-caja alerta">${ico("alerta")}<div>
+    <strong>${texto}</strong>
+    <p style="margin:6px 0 0">Contactate con ${esc(A.contacto)} y mandale este archivo para que la agregue. Cuando esté lista, Mostrador se actualiza solo y la vas a poder cargar desde acá.</p>
+    <div class="fila" style="margin-top:10px"><button class="btn" data-enviar>${ico("carpeta")} Guardar una copia para mandar</button></div></div></div>`;
+}
+
+async function paginaMarca(el) {
+  const intro = "Subí la lista de precios de un proveedor (PDF o Excel). Mostrador reconoce de qué marca es, busca los productos que todavía no están en tu tienda y los arma con sus fotos, tamaños, colores y precio. Antes de cargar, revisás todo.";
+  const cuerpo = (html) => {
+    el.innerHTML = `<div class="pagina">${cabecera("Cargar marca", intro, MK.paso > 1 ? `<button class="btn fantasma" data-reiniciar>${ico("recargar")} Empezar con otra lista</button>` : "")}${pasosMarca()}${html}</div>`;
+    $("[data-reiniciar]", el)?.addEventListener("click", () => { MK = nuevaSesionMarca(); paginaMarca(el); });
+    $("[data-enviar]", el)?.addEventListener("click", async () => {
+      try { const r = await api("POST", "/api/alta/enviar", { alta_id: MK.archivo.alta_id }); abrirRuta(r.ruta, true); avisar("Listo: la copia quedó en Documentos › Mostrador › Para enviar.", "exito"); }
+      catch (e) { avisar(e.message, "error"); }
+    });
+  };
+
+  // ------------------------------------------------------------ 1. la lista
+  if (MK.paso === 1) {
+    cuerpo(`<label class="soltar" id="mk-soltar">
+        <input type="file" accept=".pdf,.xlsx,.xlsm,.csv" hidden>
+        <div class="ic">${ico("subir")}</div>
+        <h2>Arrastrá la lista del proveedor acá</h2>
+        <p class="tenue" style="margin-top:4px">o hacé clic para buscarla · PDF o Excel, tal como te la mandaron</p>
+      </label>
+      <details class="ayuda-plegable" style="margin-top:18px"><summary>${ico("ayuda")} ¿Cómo funciona?</summary><div class="contenido"><ol>
+        <li><strong>Subís la lista</strong> y Mostrador reconoce de qué marca es (por lo que dice adentro, no por el nombre del archivo).</li>
+        <li><strong>Ponés tu cálculo</strong> de precio: descuentos, margen y redondeo. Se recuerda para la próxima vez de esa marca.</li>
+        <li><strong>Revisás</strong> los productos nuevos: cada publicación es un solo diseño, con desplegables de Tamaño y Color. Podés cambiar nombres, categorías y destildar lo que no quieras.</li>
+        <li><strong>Cargás.</strong> La portada va recortada sobre gris piedra y la variante más barata primero. Los que no tienen foto se crean ocultos.</li></ol>
+        <p style="margin-top:10px">Los productos que ya están en tu tienda (mismo código) no se tocan. Para actualizar precios usá <a href="#/precios">Actualizar precios</a>.</p></div></details>`);
+    const zona = $("#mk-soltar", el);
+    const subir = async (archivo) => {
+      if (!archivo) return;
+      zona.innerHTML = cargando(`Leyendo «${archivo.name}»…`);
+      const form = new FormData();
+      form.append("archivo", archivo);
+      try {
+        const r = await api("POST", "/api/alta/archivo", undefined, form);
+        MK.archivo = r;
+        MK.clave = r.detectada?.puede_cargar ? r.detectada.clave : "";
+        MK.regla = reglaMarca(MK.clave);
+        MK.paso = 2;
+      } catch (e) { avisar(e.message, "error"); }
+      paginaMarca(el);
+    };
+    $("input", zona).onchange = (e) => subir(e.target.files[0]);
+    zona.ondragover = (e) => { e.preventDefault(); zona.classList.add("encima"); };
+    zona.ondragleave = () => zona.classList.remove("encima");
+    zona.ondrop = (e) => { e.preventDefault(); zona.classList.remove("encima"); subir(e.dataTransfer.files[0]); };
+    return;
+  }
+
+  // ------------------------------------------------------------ 2. marca y precio
+  const A = MK.archivo;
+  if (MK.paso === 2) {
+    const d = A.detectada;
+    const r = MK.regla;
+    let cabeza;
+    if (d && d.puede_cargar) {
+      cabeza = `<div class="aviso-caja exito">${ico("check")}<div>Reconocí la lista: es de <strong>${esc(d.titulo)}</strong>.</div></div>`;
+    } else if (d) {
+      cabeza = cajaContacto(A, `Esta lista es de ${d.titulo}, pero Mostrador todavía no sabe cargar productos de esa marca.`);
+    } else {
+      cabeza = cajaContacto(A, "No reconocí de qué marca es esta lista.");
+    }
+    const selector = `<div class="campo"><label>Marca de la lista</label><select class="input" id="mk-clave">
+        <option value="">${d && d.puede_cargar ? "" : "Elegí la marca…"}</option>
+        ${A.opciones.map((o) => `<option value="${esc(o.clave)}" ${o.clave === MK.clave ? "selected" : ""}>${esc(o.titulo)}</option>`).join("")}</select>
+        <span class="ayuda">${d && d.puede_cargar ? "Cambiala solo si me equivoqué." : "Si sabés que es una de estas, elegila."}</span></div>`;
+    cuerpo(`<div class="tarjeta"><div class="cuerpo pila" style="gap:18px">
+      <div class="fila tenue" style="font-size:13px">${ico("archivo")} <strong class="texto-2">${esc(A.nombre)}</strong></div>
+      ${cabeza}
+      ${MK.clave ? `
+      <div class="grilla-3">
+        ${selector}
+        <div class="campo"><label for="mk-desc">Descuentos del proveedor</label><input class="input" id="mk-desc" placeholder="Ej: 10, 5" value="${esc(r.descuentos.join(", "))}">
+          <span class="ayuda">En %, separados por coma, en cascada. Vacío si la lista ya es neta.</span></div>
+        <div class="campo"><label for="mk-mult">Margen: multiplicar por</label><div class="prefijo"><span>×</span><input class="input" id="mk-mult" inputmode="decimal" placeholder="1,7" value="${esc(r.multiplicador)}"></div>
+          <span class="ayuda">1,7 = ganás 70% sobre el costo.</span></div>
+        <div class="campo"><label for="mk-iva">Sumar IVA</label><div class="prefijo"><span>%</span><input class="input" id="mk-iva" inputmode="decimal" placeholder="0" value="${esc(r.iva)}"></div>
+          <span class="ayuda">Si la lista es «+ IVA» y vendés con IVA incluido, poné 21.</span></div>
+        <div class="campo"><label for="mk-red">Redondear a</label><select class="input" id="mk-red">${[["0", "Sin redondear"], ["10", "$10"], ["100", "$100"], ["500", "$500"], ["1000", "$1.000"]].map(([v, t]) => `<option value="${v}" ${String(r.redondeo) === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+        <div class="campo"><label>Así queda</label><div class="ejemplo-regla" id="mk-ej"></div></div>
+      </div>` : `<div class="grilla-3">${selector}</div>`}
+    </div><div class="pie"><button class="btn" data-atras>${ico("izquierda")} Cambiar de archivo</button><span class="espacio"></span>
+      ${MK.clave ? `<button class="btn primario" data-sig>${ico("buscar")} Buscar productos nuevos</button>` : ""}</div></div>`);
+    const leerRegla = () => {
+      r.descuentos = ($("#mk-desc", el)?.value || "").split(/[,;y]+/).map((x) => x.replace(/[%\-\s]/g, "")).filter(Boolean);
+      r.multiplicador = $("#mk-mult", el)?.value || "";
+      r.iva = $("#mk-iva", el)?.value || "";
+      r.redondeo = $("#mk-red", el)?.value || "0";
+    };
+    const ej = () => {
+      if (!$("#mk-ej", el)) return;
+      leerRegla();
+      $("#mk-ej", el).innerHTML = `Lista ${plata(10000)} ${ico("flecha", "tenue")} <span class="final">${plata(calcular(10000, r))}</span>`;
+    };
+    $$("#mk-desc, #mk-mult, #mk-iva", el).forEach((i) => i.addEventListener("input", ej));
+    $("#mk-red", el)?.addEventListener("change", ej);
+    ej();
+    $("#mk-clave", el).onchange = (e) => { MK.clave = e.target.value; MK.regla = reglaMarca(MK.clave); paginaMarca(el); };
+    $("[data-atras]", el).onclick = () => { MK = nuevaSesionMarca(); paginaMarca(el); };
+    $("[data-sig]", el)?.addEventListener("click", async (e) => {
+      leerRegla();
+      if (!numAR(r.multiplicador)) return avisar("Poné el margen (por ejemplo 1,7).", "error");
+      e.currentTarget.disabled = true;
+      try {
+        const { tarea } = await api("POST", "/api/alta/leer", { alta_id: A.alta_id, clave: MK.clave });
+        const t = await seguirTarea(tarea, "Buscando productos nuevos", {
+          exito: (x) => x.publicaciones ? `Encontré ${plural(x.publicaciones, "publicación nueva", "publicaciones nuevas")} para revisar.` : "No hay productos nuevos: todo lo de la lista ya está en tu tienda.",
+        });
+        if (t?.estado === "listo" && t.resultado?.publicaciones) { await verPlanMarca(); MK.paso = 3; }
+      } catch (err) { avisar(err.message, "error"); }
+      paginaMarca(el);
+    });
+    return;
+  }
+
+  // ------------------------------------------------------------ 3. revisar y cargar
+  const P = MK.plan;
+  const pubs = P.publicaciones;
+  const elegida = (p) => (MK.sel[p.nombre] ?? p.elegido);
+  const sinFoto = pubs.filter((p) => !p.fotos.length);
+  const filtros = [
+    ["elegidas", "Para cargar", pubs.filter(elegida).length], ["todas", "Todas", pubs.length],
+    ["revisar", "Para revisar", pubs.filter((p) => p.motivo).length], ["sinfoto", "Sin foto", sinFoto.length],
+  ];
+  const visibles = pubs.filter((p) => ({ elegidas: elegida(p), todas: true, revisar: !!p.motivo, sinfoto: !p.fotos.length })[MK.filtro]);
+  const nombres = pubs.map((p) => p.nombre);
+  const opcionesCat = (sel) => `<option value="">Sin categoría</option>` + P.categorias.map((c) => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.nombre)}</option>`).join("");
+  const catHoja = (p) => {   // la mas especifica (la de camino mas largo)
+    if (MK.cat[p.nombre] !== undefined) return MK.cat[p.nombre];
+    const conCamino = p.categorias.map((id) => P.categorias.find((c) => c.id === id)).filter(Boolean);
+    return conCamino.sort((a, b) => b.nombre.length - a.nombre.length)[0]?.id || 0;
+  };
+  const filaPub = (p) => {
+    const abierta = MK.abiertas.has(p.nombre);
+    const vs = p.variantes;
+    const precios = vs.map((v) => v.precio);
+    const rango = Math.min(...precios) === Math.max(...precios) ? plata(precios[0]) : `${plata(Math.min(...precios))} a ${plata(Math.max(...precios))}`;
+    return `<tr class="${elegida(p) ? "" : "apagada"}">
+      <td><input type="checkbox" class="check" data-sel="${esc(p.nombre)}" ${elegida(p) ? "checked" : ""}></td>
+      <td><div class="celda-prod">${p.miniaturas.length ? `<img class="miniatura" src="${esc(p.miniaturas[0])}" alt="" loading="lazy">` : `<div class="miniatura vacia">${ico("imagen")}</div>`}
+        <div style="min-width:0;flex:1"><input class="input" style="font-weight:560" data-nombre="${esc(p.nombre)}" value="${esc(p.nombre)}">
+          <div class="tenue" style="font-size:12.5px;margin-top:3px">${plural(vs.length, "variante", "variantes")}${p.atributos.length ? ` · ${esc(p.atributos.join(" y "))}` : ""} · ${plural(p.fotos.length, "foto", "fotos")}
+            · <a href="#" data-abrir="${esc(p.nombre)}">${abierta ? "ocultar" : "ver variantes"}</a></div>
+          ${p.motivo ? `<div class="insignia alerta" style="margin-top:4px;white-space:normal;height:auto;padding:2px 8px">${ico("alerta")} ${esc(p.motivo)}</div>` : ""}</div></div>
+        ${abierta ? `<table class="tabla compacta" style="margin-top:8px"><thead><tr><th>Código</th>${p.atributos.map((a) => `<th>${esc(a)}</th>`).join("")}<th class="num">Lista</th><th class="num">Precio</th><th>Publicación</th></tr></thead><tbody>
+          ${vs.map((v, i) => `<tr><td class="mono">${esc(v.codigo)}${i === 0 && vs.length > 1 ? ' <span class="insignia exito" title="La más barata: su precio y su foto van en la tarjeta">primera</span>' : ""}<div class="tenue" style="font-size:12px;max-width:340px;white-space:normal">${esc(v.detalle || "")}</div></td>
+            ${v.valores.map((x) => `<td>${esc(x)}</td>`).join("")}<td class="num tenue">${plata(v.precio_lista)}</td><td class="num"><strong>${plata(v.precio)}</strong></td>
+            <td><select class="input" data-mover="${esc(v.codigo)}">${nombres.map((n) => `<option ${n === p.nombre ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__nueva">Otra publicación nueva…</option></select></td></tr>`).join("")}
+          </tbody></table>` : ""}</td>
+      <td style="min-width:190px"><select class="input" data-cat="${esc(p.nombre)}">${opcionesCat(catHoja(p))}</select></td>
+      <td class="num">${rango}</td></tr>`;
+  };
+  const elegidas = pubs.filter(elegida);
+  cuerpo(`<div class="grilla-4" style="margin-bottom:16px">
+      <div class="tarjeta stat"><div class="etq">Publicaciones nuevas</div><div class="valor">${entero(pubs.length)}</div><div class="sub">${plural(pubs.reduce((n, p) => n + p.variantes.length, 0), "variante", "variantes")}</div></div>
+      <div class="tarjeta stat"><div class="etq">${ico("check")} Para cargar</div><div class="valor">${entero(elegidas.length)}</div></div>
+      <div class="tarjeta stat"><div class="etq">${ico("alerta")} Para revisar</div><div class="valor">${entero(pubs.filter((p) => p.motivo).length)}</div><div class="sub">no se eligen solas</div></div>
+      <div class="tarjeta stat"><div class="etq">${ico("imagen")} Sin foto</div><div class="valor">${entero(sinFoto.length)}</div><div class="sub">se crean ocultas</div></div>
+    </div>
+    ${P.avisos.length ? `<details class="ayuda-plegable" style="margin-bottom:16px"><summary>${ico("info")} ${plural(P.avisos.length, "aviso de la lectura", "avisos de la lectura")}</summary><div class="contenido"><ul style="margin:0;padding-left:18px">${P.avisos.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div></details>` : ""}
+    ${A.recorte ? "" : `<div class="aviso-caja" style="margin-bottom:16px">${ico("info")}<div>Las fotos que ya vienen sin fondo van sobre gris piedra. Las demás se suben con su fondo original: el recorte automático no está instalado en esta computadora.</div></div>`}
+    <div class="tarjeta">
+      <div class="barra-herr"><div class="chips">${filtros.map(([k, t, n]) => `<button class="chip ${MK.filtro === k ? "activo" : ""}" data-f="${k}">${t} <span class="cuenta">${entero(n)}</span></button>`).join("")}</div></div>
+      ${visibles.length ? `<div class="tabla-caja" style="max-height:620px"><table class="tabla compacta">
+        <thead><tr><th style="width:34px"></th><th>Publicación</th><th>Categoría</th><th class="num">Precio</th></tr></thead>
+        <tbody>${visibles.map(filaPub).join("")}</tbody></table></div>` : `<div class="vacio"><h3>Nada por acá</h3><p>No hay publicaciones en este grupo.</p></div>`}
+      <div class="pie" style="position:sticky;bottom:0"><button class="btn" data-atras>${ico("izquierda")} Cambiar el precio</button><span class="espacio"></span>
+        <label class="interruptor" title="Se crean sin publicar: los revisás en la tienda y los publicás desde Productos"><input type="checkbox" id="mk-ocultos" ${MK.ocultos ? "checked" : ""}><span>Crear ocultos</span></label>
+        <span class="texto-2"><strong>${plural(elegidas.length, "publicación", "publicaciones")}</strong> para cargar</span>
+        <button class="btn primario" data-cargar ${elegidas.length ? "" : "disabled"}>${ico("subir")} Cargar en la tienda</button></div>
+    </div>`);
+  $$("[data-f]", el).forEach((b) => b.onclick = () => { MK.filtro = b.dataset.f; paginaMarca(el); });
+  $$("[data-sel]", el).forEach((c) => c.onchange = () => { MK.sel[c.dataset.sel] = c.checked; paginaMarca(el); });
+  $$("[data-cat]", el).forEach((s) => s.onchange = () => { MK.cat[s.dataset.cat] = +s.value || 0; });
+  $$("[data-abrir]", el).forEach((a) => a.onclick = (e) => { e.preventDefault(); const n = a.dataset.abrir; MK.abiertas.has(n) ? MK.abiertas.delete(n) : MK.abiertas.add(n); paginaMarca(el); });
+  // cambiar el nombre de una publicación = mover todas sus variantes a ese nombre
+  $$("[data-nombre]", el).forEach((i) => i.onchange = async () => {
+    const viejo = i.dataset.nombre, nuevo = i.value.trim();
+    if (!nuevo || nuevo === viejo) return;
+    const p = pubs.find((x) => x.nombre === viejo);
+    p.variantes.forEach((v) => { MK.asignacion[v.codigo] = nuevo; });
+    for (const k of ["sel", "cat"]) if (MK[k][viejo] !== undefined) { MK[k][nuevo] = MK[k][viejo]; delete MK[k][viejo]; }
+    if (MK.abiertas.delete(viejo)) MK.abiertas.add(nuevo);
+    await verPlanMarca(); paginaMarca(el);
+  });
+  $$("[data-mover]", el).forEach((s) => s.onchange = async () => {
+    let destino = s.value;
+    if (destino === "__nueva") {
+      destino = (prompt("Nombre de la publicación nueva (por ejemplo «Colgante Lenka 3 aros»):") || "").trim();
+      if (!destino) return paginaMarca(el);
+    }
+    MK.asignacion[s.dataset.mover] = destino;
+    MK.abiertas.add(destino);
+    await verPlanMarca(); paginaMarca(el);
+  });
+  $("#mk-ocultos", el).onchange = (e) => { MK.ocultos = e.target.checked; };
+  $("[data-atras]", el).onclick = () => { MK.paso = 2; paginaMarca(el); };
+  $("[data-cargar]", el).onclick = async () => {
+    const vars = elegidas.reduce((n, p) => n + p.variantes.length, 0);
+    const ocultas = elegidas.filter((p) => !p.fotos.length).length;
+    const ok = await confirmar(`¿Cargar ${plural(elegidas.length, "publicación", "publicaciones")} de ${esc(P.marca)}?`,
+      `<ul style="margin:0 0 12px;padding-left:18px"><li>${plural(vars, "variante", "variantes")} en total, con stock sin límite.</li>
+        ${MK.ocultos ? "<li>Se crean <strong>ocultas</strong>: las revisás en la tienda y las publicás desde Productos.</li>" : ""}
+        ${ocultas && !MK.ocultos ? `<li>${plural(ocultas, "queda oculta", "quedan ocultas")} porque no ${ocultas === 1 ? "tiene" : "tienen"} foto: la${ocultas === 1 ? "" : "s"} completás desde Productos.</li>` : ""}
+        <li>Las fotos se bajan de la web del proveedor y se suben en 1280 × 1280. Puede tardar unos minutos.</li></ul>
+       <div class="aviso-caja">${ico("info")}<div>No se toca ningún producto que ya esté en tu tienda.</div></div>`, { texto: "Cargar", icono: "subir" });
+    if (!ok) return;
+    const env = {};
+    elegidas.forEach((p) => { env[p.id] = MK.cat[p.nombre] !== undefined ? { categoria: MK.cat[p.nombre] } : {}; });
+    try {
+      const { tarea } = await api("POST", "/api/alta/cargar", { alta_id: A.alta_id, elegidas: env, ocultos: MK.ocultos });
+      const t = await seguirTarea(tarea, `Cargando productos de ${P.marca}`, {
+        exito: (x) => `Listo: ${plural(x.creados.length, "publicación creada", "publicaciones creadas")}${x.creados.some((c) => !c.publicado) ? ` (${x.creados.filter((c) => !c.publicado).length} ocultas, sin foto)` : ""}.`,
+      });
+      if (t?.estado === "listo" || t?.estado === "cancelada") { E.paquete = null; MK = nuevaSesionMarca(); location.hash = "#/productos"; }
+    } catch (e) { avisar(e.message, "error"); }
+  };
+}
+
+async function verPlanMarca() {
+  try {
+    MK.plan = await api("POST", "/api/alta/vista", { alta_id: MK.archivo.alta_id, regla: MK.regla, asignacion: MK.asignacion });
+  } catch (e) { avisar(e.message, "error"); }
+}
+
+/* =====================================================================
    Edición con Excel
    ===================================================================== */
 const EX = { marca: "", exportado: null, comp: null, elegidos: new Set(), campo: "" };
@@ -1620,7 +1876,7 @@ function paginaConfig(el) {
    Arranque
    ===================================================================== */
 const PAGINAS = {
-  inicio: paginaInicio, productos: paginaProductos, nuevo: paginaNuevo, precios: paginaPrecios,
+  inicio: paginaInicio, productos: paginaProductos, nuevo: paginaNuevo, marca: paginaMarca, precios: paginaPrecios,
   excel: paginaExcel, respaldos: paginaRespaldos, config: paginaConfig,
 };
 

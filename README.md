@@ -13,6 +13,7 @@ Todo se prueba antes de aplicar, y antes de cada cambio masivo se guarda un resp
 | **Inicio** | Resumen de la tienda y lo que hay que revisar: productos sin precio, sin fotos, sin stock, sin categoría o sin descripción. |
 | **Productos** | La tienda entera con búsqueda y filtros. Editar nombre, marca, precios, precio promocional, stock y SKU de cada variante. Acciones en masa: publicar, ocultar, stock infinito, ajustar precio en %, borrar. |
 | **Nuevo producto** | Hasta 3 desplegables (color, tamaño…) con todas las combinaciones, precio y stock por variante, categorías y fotos arrastrando. La foto principal se sube cuadrada 1280×1280 para que la grilla de la tienda quede pareja. |
+| **Cargar marca** | Se sube la lista del proveedor (PDF o Excel): la app reconoce de qué marca es, busca los productos que todavía no están en la tienda y los arma con fotos, desplegables de Tamaño y Color, precio con tu margen y categoría. Se revisa todo antes de cargar. |
 | **Actualizar precios** | Se sube la lista del proveedor (Excel, CSV o PDF) y se calcula el precio de venta con descuentos en cascada, margen, IVA, dólar y redondeo. Muestra qué sube, qué baja y cuánto, y avisa de los cambios sospechosos. |
 | **Edición con Excel** | Exporta la tienda a una planilla, se edita en Excel y se vuelve a subir: muestra cada cambio antes de aplicarlo. |
 | **Copias de seguridad** | Copia completa de la tienda cuando se quiera, más copias automáticas antes de cada cambio masivo. |
@@ -29,6 +30,28 @@ Cada proveedor arma su lista distinto, así que hay dos maneras de leerla:
 
 Los códigos se comparan "compactos" (sin mayúsculas, espacios ni guiones): `VK - Fan 10`
 encuentra a `vk-fan-10`.
+
+### Cómo carga marcas nuevas
+
+No hay un lector que entienda cualquier catálogo: cada proveedor arma sus modelos, medidas y
+fotos a su manera. Por eso hay **un lector por marca** en `mostrador/marcas/` y un **detector**
+que reconoce la marca por lo que dice el archivo (no por su nombre). Si no la reconoce, o la
+reconoce pero todavía no tiene lector, la app le pide a la persona que mande el archivo para
+sumarlo; cuando se agrega el lector, le llega con la actualización automática.
+
+Hoy cargan productos: **Markas, Magnalum (nacional e importado), GMGE y Dabor**. Se reconocen
+pero todavía no cargan: Leuk, Ara, Delta, Vonderk, IMDI, Nikel, Perfecta y Fiumine.
+
+Todas las marcas siguen las mismas reglas (`alta.py`): una publicación por diseño (las formas,
+tipos y cantidad de aros distintos van aparte), variantes solo de Tamaño y Color (más luces
+cuenta como tamaño), la variante más barata primero con su foto de portada, portada recortada
+sobre gris piedra (`portadas.py`; las fotos que ya vienen sin fondo no necesitan el recorte) y
+sin foto se crea oculto. Lo que la persona destilda queda anotado y la próxima vez aparece sin
+elegir.
+
+**Para sumar una marca:** un módulo en `mostrador/marcas/` con `MARCA`, `reconoce(texto)` y
+`leer(...)` (ver el formato en `marcas/__init__.py`), agregarlo a `LECTORES`, sacarla de
+`sin_lector.py` y sumar su caso en `tests/test_alta.py`.
 
 ## Para el usuario final
 
@@ -139,6 +162,9 @@ mostrador/
   tiendanube.py         cliente de la API: reintentos, límite de pedidos, errores explicados
   productos.py          leer y escribir productos y variantes; números como los escribe la gente
   precios.py            leer listas, adivinar columnas, buscar códigos, calcular, vista previa
+  marcas/               un lector por proveedor y el detector de marca (cargar marca)
+  alta.py               reglas para armar las publicaciones nuevas y crearlas
+  portadas.py           portada recortada sobre gris piedra
   excel.py              exportar e importar la planilla, con comparación antes de aplicar
   respaldos.py          copias completas y automáticas
   fotos.py              normalizar la foto principal a 1280×1280
