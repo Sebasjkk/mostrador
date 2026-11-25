@@ -3,10 +3,13 @@ MOSTRADOR - gestioná los productos de tu tienda Tiendanube
 
 INSTALARLO (una sola vez)
 
+Lo más fácil es el instalador: bajá Mostrador-Instalador.exe y abrilo.
+
+Si estás usando este zip:
 1. Antes de descomprimir el archivo Mostrador.zip: clic derecho > Propiedades >
    tildá "Desbloquear" > Aceptar. Así Windows no pregunta por cada archivo.
 2. Descomprimilo en C:\ (queda la carpeta C:\Mostrador).
-3. Abrí "Abrir Mostrador" (en esa carpeta). Se abre Mostrador en el navegador y
+3. Abrí "Mostrador.exe" (en esa carpeta). Se abre Mostrador en el navegador y
    aparece el ícono "Mostrador" en el escritorio. De ahí en adelante, abrilo
    desde ese ícono.
 4. La primera vez, pegá el número de tienda y el token que te mandamos.
@@ -23,7 +26,8 @@ Se actualiza solo. Para buscar en el momento: Configuración > Actualizaciones >
 
 SI ALGO FALLA
 
-- El antivirus lo bloquea: agregá la carpeta C:\Mostrador como excepción.
+- El antivirus lo bloquea: agregá como excepción la carpeta donde está instalado
+  (con el instalador: %LOCALAPPDATA%\Programs\Mostrador; con el zip: C:\Mostrador).
 - No abre: reiniciá la computadora y abrilo desde el ícono del escritorio.
 - Para ver qué pasó: el registro está en %APPDATA%\Mostrador\mostrador.log
   (pegá eso en la barra de direcciones del Explorador de archivos).

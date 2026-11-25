@@ -1,7 +1,7 @@
-# Arma el paquete de Mostrador para Windows, sin .exe propio:
+# Arma el paquete de Mostrador para Windows:
 #
 #   dist\Mostrador\
-#     Abrir Mostrador.cmd   abre el programa (la primera vez crea los accesos directos)
+#     Mostrador.exe         abre el programa (lanzador: scripts\lanzador.cs)
 #     LEEME.txt
 #     python\               Python oficial embebido (pythonw.exe firmado por la PSF)
 #     lib\                  librerias (Flask, pdfplumber, Pillow...)
@@ -66,9 +66,12 @@ foreach ($c in 'mostrador', 'web', 'recursos') { Copy-Item -Recurse $c (Join-Pat
 Get-ChildItem $app -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
 [IO.File]::WriteAllText((Join-Path $app 'lib.txt'), $huella, [Text.Encoding]::ASCII)
 
-# --- Lanzador y LEEME ----------------------------------------------------------------
-$lanzador = "@echo off`r`nstart `"`" `"%~dp0python\pythonw.exe`" `"%~dp0app\Mostrador.pyw`"`r`n"
-[IO.File]::WriteAllText((Join-Path $raiz 'Abrir Mostrador.cmd'), $lanzador, [Text.Encoding]::ASCII)
+# --- Lanzador (Mostrador.exe) y LEEME ----------------------------------------------
+# Se compila con el csc de .NET Framework 4 que trae Windows: no hace falta instalar nada.
+$csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+& $csc /nologo /target:winexe /optimize+ /r:System.Windows.Forms.dll /win32icon:recursos\icono.ico `
+    "/out:$(Join-Path $raiz 'Mostrador.exe')" scripts\lanzador.cs
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo compilar Mostrador.exe' }
 Copy-Item recursos\LEEME.txt $raiz
 
 # --- Zips ----------------------------------------------------------------------------

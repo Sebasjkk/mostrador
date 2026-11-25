@@ -1,11 +1,11 @@
 # Prueba el codigo, arma el paquete para Windows y lo publica como Release
 # cada vez que se sube un cambio a la rama main.
 #
-# El programa corre con el Python oficial embebido (pythonw.exe, firmado por la
-# Python Software Foundation). No hay un .exe propio: asi los antivirus no lo
-# confunden con algo peligroso.
+# El programa corre con el Python oficial embebido (pythonw.exe); Mostrador.exe
+# es solo el lanzador (scripts/lanzador.cs).
 #
 # El release trae:
+#   Mostrador-Instalador.exe         un solo archivo: instala, crea los iconos y lo abre
 #   Mostrador.zip                    todo, para la primera instalacion
 #   Mostrador-app.zip (+ .sha256)    solo el codigo: lo que baja el actualizador
 #   Mostrador-lib.zip (+ .sha256)    las librerias: el actualizador las baja solo si cambiaron
@@ -71,6 +71,19 @@ jobs:
         shell: pwsh
         run: ./tests/probar_actualizacion.ps1
 
+      - name: Armar el instalador (Mostrador-Instalador.exe)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; if ($LASTEXITCODE -ne 0) { throw 'No se pudo instalar Inno Setup' } }
+          & $iscc /Q "/DVersion=$env:VERSION" scripts\instalador.iss
+          if ($LASTEXITCODE -ne 0) { throw 'No se pudo armar el instalador' }
+          Get-Item dist\Mostrador-Instalador.exe | Format-Table Name, Length
+
+      - name: Probar el instalador
+        shell: pwsh
+        run: ./tests/probar_instalador.ps1
+
       - name: Publicar version
         uses: softprops/action-gh-release@v2
         with:
@@ -79,9 +92,10 @@ jobs:
           body: |
             Generado desde el commit ${{ github.sha }}.
 
-            Primera instalacion: descargar Mostrador.zip, descomprimirlo en C:\ y abrir "Abrir Mostrador" (ver LEEME.txt adentro).
+            Primera instalacion: descargar Mostrador-Instalador.exe y abrirlo (doble clic). Instala, crea el icono "Mostrador" en el escritorio y lo abre.
             Las instalaciones existentes se actualizan solas.
           files: |
+            dist/Mostrador-Instalador.exe
             dist/Mostrador.zip
             dist/Mostrador-app.zip
             dist/Mostrador-app.zip.sha256

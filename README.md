@@ -55,18 +55,22 @@ elegir.
 
 ## Para el usuario final
 
-No necesita Python ni nada instalado: el paquete trae el Python oficial.
+No necesita Python ni nada instalado: el instalador trae el Python oficial.
 
-1. Bajar `Mostrador.zip` de la última versión en **Releases**. Antes de descomprimirlo: clic
-   derecho > Propiedades > tildar **Desbloquear** > Aceptar.
-2. Descomprimirlo en `C:\` (queda `C:\Mostrador`) y abrir **Abrir Mostrador**. Se abre la página
-   en el navegador y aparece el ícono **Mostrador** en el escritorio y en el menú Inicio. De ahí
-   en adelante se abre desde ese ícono (si ya está corriendo, solo vuelve a mostrar la página).
-3. Pegar el **número de tienda** y el **token** que le mandó el vendedor (o el mensaje
+1. Bajar **`Mostrador-Instalador.exe`** de la última versión en **Releases** y abrirlo (doble
+   clic). Instala sin pedir permisos de administrador (en `%LOCALAPPDATA%\Programs\Mostrador`),
+   crea el ícono **Mostrador** en el escritorio y en el menú Inicio, y lo abre. Si Windows muestra
+   "Windows protegió su PC", tocar *Más información* > *Ejecutar de todas formas* (el .exe no
+   está firmado).
+2. Pegar el **número de tienda** y el **token** que le mandó el vendedor (o el mensaje
    entero en un solo campo: se separan solos). La app los prueba, muestra el nombre de la tienda
    y queda conectada. La conexión no vence.
 
-El zip trae un `LEEME.txt` con estos pasos.
+De ahí en adelante se abre desde el ícono (si ya está corriendo, solo vuelve a mostrar la página)
+y se actualiza sola. Se desinstala desde *Configuración de Windows > Aplicaciones*.
+
+También está `Mostrador.zip` para instalar a mano: descomprimirlo en `C:\` y abrir
+`Mostrador.exe`. El zip trae un `LEEME.txt` con estos pasos.
 
 Quien prefiera crear su propia aplicación de Tiendanube tiene el asistente de antes en
 "Conexión avanzada".
@@ -116,7 +120,7 @@ Instalado queda así:
 
 ```
 C:\Mostrador\
-  Abrir Mostrador.cmd   abre el programa (la primera vez crea los accesos directos)
+  Mostrador.exe         abre el programa (la primera vez crea los accesos directos)
   python\               Python oficial embebido (no cambia)
   lib\                  librerías (cambia solo si cambian)
   app\                  código del programa (es lo que se actualiza)

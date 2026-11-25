@@ -1,9 +1,9 @@
 """
 Integracion con Windows: donde esta instalado, accesos directos y avisos.
 
-El programa corre con el Python oficial (pythonw.exe, firmado por la Python
-Software Foundation) y su codigo son archivos .py. No hay un .exe propio, para
-que los antivirus no lo confundan con algo peligroso.
+El programa corre con el Python oficial (pythonw.exe) y su codigo son
+archivos .py. Mostrador.exe (scripts/lanzador.cs) es solo el lanzador que
+abren los iconos: el actualizador nunca necesita tocarlo.
 """
 
 from __future__ import annotations
@@ -35,6 +35,11 @@ class Instalacion:
     @property
     def comando(self) -> list[str]:
         return [str(self.pythonw), str(self.script)]
+
+    @property
+    def lanzador(self) -> Path | None:
+        exe = self.raiz / "Mostrador.exe"
+        return exe if exe.exists() else None
 
 
 def instalacion() -> Instalacion | None:
@@ -70,14 +75,16 @@ def crear_accesos_directos() -> list[str]:
     inst = instalacion()
     if not es_windows() or not inst:
         return []
+    # el icono abre Mostrador.exe; si no esta (paquete viejo), directo el Python
+    destino, argumentos = (str(inst.lanzador), "") if inst.lanzador else (str(inst.pythonw), f'"{inst.script}"')
     script = f"""
 $ws = New-Object -ComObject WScript.Shell
 $destinos = @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))
 foreach ($d in $destinos) {{
   if (-not $d) {{ continue }}
   $s = $ws.CreateShortcut((Join-Path $d '{_ps(NOMBRE_ACCESO)}.lnk'))
-  $s.TargetPath = '{_ps(str(inst.pythonw))}'
-  $s.Arguments = '"{_ps(str(inst.script))}"'
+  $s.TargetPath = '{_ps(destino)}'
+  $s.Arguments = '{_ps(argumentos)}'
   $s.WorkingDirectory = '{_ps(str(inst.raiz))}'
   $s.IconLocation = '{_ps(str(inst.icono))}'
   $s.Description = 'Mostrador: gestioná los productos de tu tienda Tiendanube'

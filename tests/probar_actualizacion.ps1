@@ -1,5 +1,5 @@
 # Prueba de punta a punta en Windows del paquete armado en dist\:
-#   1. El programa arranca con el Python oficial (pythonw.exe) y responde.
+#   1. El programa arranca con Mostrador.exe (Python oficial embebido) y responde.
 #   2. La primera vez crea el acceso directo del escritorio.
 #   3. Ante una version nueva (GitHub falso) que ademas pide OTRAS librerias:
 #      baja el codigo y las librerias, reemplaza app\, se reinicia, el arranque
@@ -23,7 +23,8 @@ Start-Sleep 2
 $env:MOSTRADOR_DATOS = $datos
 $env:MOSTRADOR_PUERTO = '8099'
 $env:MOSTRADOR_URL_RELEASES = 'http://127.0.0.1:8765/releases/latest'
-Start-Process (Join-Path $dir 'python\pythonw.exe') -ArgumentList "`"$(Join-Path $dir 'app\Mostrador.pyw')`"", '--no-abrir' -WorkingDirectory $dir
+# se abre como lo abren los iconos: con Mostrador.exe (que llama a python\pythonw.exe app\Mostrador.pyw)
+Start-Process (Join-Path $dir 'Mostrador.exe') -ArgumentList '--no-abrir' -WorkingDirectory $dir
 
 $ok = $false
 for ($i = 0; $i -lt 90; $i++) {
