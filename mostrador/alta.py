@@ -242,8 +242,12 @@ def _crear_una(tn, p, marca, tarea, ocultos=False):
     estado = "oculto (sin foto)" if not datos_fotos else "oculto" if ocultos else "publicado"
     tarea.anotar(f"✓ {p['nombre']}: {len(p['variantes'])} variantes, {pos - 1} fotos, {estado}"
                  + ("" if gris or not datos_fotos else " · portada sin recortar"))
+    lista = {v["codigo"]: v["precio_lista"] for v in p["variantes"]}
     return {"id": pid, "nombre": p["nombre"], "variantes": len(p["variantes"]), "fotos": pos - 1,
-            "publicado": bool(datos_fotos) and not ocultos, "gris": gris}
+            "publicado": bool(datos_fotos) and not ocultos, "gris": gris,
+            "detalle": [{"producto_id": pid, "variante_id": v["id"], "sku": v.get("sku"), "producto": p["nombre"],
+                         "codigo": v.get("sku"), "usd": lista.get(v.get("sku"))}
+                        for v in nuevo.get("variants") or [] if lista.get(v.get("sku")) is not None]}
 
 
 def resumen_publicacion(p):

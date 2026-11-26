@@ -408,7 +408,7 @@ def aplicar(tn, cambios, tarea):
     resp = respaldos.crear([frescos[i] for i in ids if i in frescos], "antes de actualizar precios")
     tarea.anotar(f"Respaldo guardado: {resp['nombre']}")
 
-    hechos, errores = 0, []
+    hechos, errores, aplicados = 0, [], []
     for i, c in enumerate(cambios, 1):
         if tarea.cancelada:
             tarea.anotar(f"Cancelado. Se llegaron a cambiar {hechos} de {len(cambios)}.")
@@ -420,10 +420,11 @@ def aplicar(tn, cambios, tarea):
         try:
             tn.actualizar_variante(c["producto_id"], c["variante_id"], {"price": c["precio_nuevo"]})
             hechos += 1
+            aplicados.append(c["clave"])
             tarea.anotar(f"✓ {c['producto']} · {c['variante']}: ${c['precio_actual']:,.0f} → "
                          f"${c['precio_nuevo']:,.0f}".replace(",", "."))
         except Exception as e:      # noqa: BLE001  (sigue con el resto)
             errores.append(f"{c['producto']} · {c['variante']}: {e}")
             tarea.anotar(f"✗ {c['producto']} · {c['variante']}: {e}")
     tarea.avance(hechos + len(errores), len(cambios), "Listo")
-    return {"hechos": hechos, "errores": errores, "respaldo": resp["nombre"]}
+    return {"hechos": hechos, "errores": errores, "respaldo": resp["nombre"], "aplicados": aplicados}

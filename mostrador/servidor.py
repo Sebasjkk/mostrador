@@ -25,7 +25,7 @@ from pathlib import Path
 from flask import Flask, abort, jsonify, request, send_from_directory
 from werkzeug.serving import make_server
 
-from . import NOMBRE, VERSION, alta, config, excel, fotos, marcas, portadas, precios, respaldos, tareas
+from . import NOMBRE, VERSION, alta, config, dolar, excel, fotos, marcas, portadas, precios, respaldos, tareas
 from .productos import caminos_categorias, compacto, cuerpo_stock, nombre, numero, precio, resumen, slug
 from .tiendanube import ErrorApi, Tiendanube, canjear_codigo, limpiar_conexion, link_autorizar
 
@@ -472,6 +472,7 @@ def crear_app(actualizador=None, al_cerrar=None):
         vista = precios.vista_previa(productos, items, regla, por=por, marca=marca,
                                      no_bajar=bool(d.get("no_bajar")))
         vid = uuid.uuid4().hex[:10]
+        vista["regla"] = regla
         est.vistas[vid] = vista
         return jsonify(vista_id=vid, **vista)
 
@@ -489,6 +490,12 @@ def crear_app(actualizador=None, al_cerrar=None):
 
         def trabajo(t):
             r = precios.aplicar(tn, elegidos, t)
+            if dolar.es_en_dolares(vista.get("regla")):
+                hechos = set(r["aplicados"])
+                n = dolar.anotar([{"producto_id": c["producto_id"], "variante_id": c["variante_id"], "usd": c["precio_lista"],
+                                   "sku": c["sku"], "producto": c["producto"], "codigo": c["codigo"]}
+                                  for c in elegidos if c["clave"] in hechos], vista["regla"])
+                t.anotar(f"{n} precios quedaron anotados en dólares (se recalculan desde Herramientas › Dólar)")
             est.cargar(forzar=True)
             return r
         return tarea_json(tareas.lanzar(f"Actualizar {len(elegidos)} precios", trabajo))
@@ -557,6 +564,7 @@ def crear_app(actualizador=None, al_cerrar=None):
         plan = alta.armar(a["disenos"], est.cargar(), est.categorias, regla_de(d.get("regla")),
                           d.get("asignacion") or None, config.preferencia(f"alta_descartados_{a['clave']}", []))
         a["plan"] = {p["id"]: p for p in plan["publicaciones"]}
+        a["regla"] = regla_de(d.get("regla"))
         aid = d.get("alta_id")
         for p in plan["publicaciones"]:
             p["miniaturas"] = [f if f.startswith("http") else f"/altafoto/{aid}/{Path(f).name}" for f in p["fotos"][:4]]
@@ -596,6 +604,8 @@ def crear_app(actualizador=None, al_cerrar=None):
 
         def trabajo(t):
             r = alta.crear(tn, elegidas, t, a["marca"], ocultos=bool(d.get("ocultos")))
+            if dolar.es_en_dolares(a.get("regla")):
+                dolar.anotar([x for c in r["creados"] for x in c.get("detalle") or []], a["regla"])
             est.cargar(forzar=True)
             return r
         return tarea_json(tareas.lanzar(f"Cargar {len(elegidas)} productos de {a['marca']}", trabajo))
@@ -609,6 +619,43 @@ def crear_app(actualizador=None, al_cerrar=None):
         copia = destino / Path(a["nombre"]).name
         copia.write_bytes(Path(a["ruta"]).read_bytes())
         return jsonify(ruta=str(copia))
+
+    # ------------------------------------------------------------ dolar
+    @app.get("/api/dolar")
+    def dolar_estado():
+        return jsonify(**dolar.estado(est.cargar()))
+
+    @app.post("/api/dolar/vista")
+    def dolar_vista():
+        d = cuerpo()
+        try:
+            cot = numero(d.get("cotizacion"))
+        except ValueError:
+            cot = None
+        if not cot or cot <= 1:
+            raise ValueError("Poné el valor del dólar (por ejemplo 1450).")
+        v = dolar.vista(est.cargar(forzar=True), cot)
+        vid = uuid.uuid4().hex[:10]
+        est.vistas[vid] = v
+        return jsonify(vista_id=vid, **v)
+
+    @app.post("/api/dolar/aplicar")
+    def dolar_aplicar():
+        tn = est.requiere_tn()
+        d = cuerpo()
+        v = est.vistas.get(d.get("vista_id"))
+        if not v or "cotizacion" not in v:
+            raise ValueError("La vista previa venció. Volvé a calcularla.")
+        claves = set(d.get("claves") or [])
+        elegidos = [c for c in v["cambios"] if c["clave"] in claves and c["estado"] != "igual"]
+
+        def trabajo(t):
+            r = precios.aplicar(tn, elegidos, t) if elegidos else {"hechos": 0, "errores": [], "respaldo": None}
+            dolar.guardar_cotizacion(v["cotizacion"])
+            t.anotar(f"Dólar guardado: ${v['cotizacion']:,.2f}".replace(",", "X").replace(".", ",").replace("X", "."))
+            est.cargar(forzar=True)
+            return r
+        return tarea_json(tareas.lanzar(f"Dólar a ${v['cotizacion']:g}: {len(elegidos)} precios", trabajo))
 
     # ------------------------------------------------------------ excel
     @app.post("/api/excel/exportar")

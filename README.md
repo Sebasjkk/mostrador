@@ -15,6 +15,7 @@ Todo se prueba antes de aplicar, y antes de cada cambio masivo se guarda un resp
 | **Nuevo producto** | Hasta 3 desplegables (color, tamaño…) con todas las combinaciones, precio y stock por variante, categorías y fotos arrastrando. La foto principal se sube cuadrada 1280×1280 para que la grilla de la tienda quede pareja. |
 | **Cargar marca** | Se sube la lista del proveedor (PDF o Excel): la app reconoce de qué marca es, busca los productos que todavía no están en la tienda y los arma con fotos, desplegables de Tamaño y Color, precio con tu margen y categoría. Se revisa todo antes de cargar. |
 | **Actualizar precios** | Se sube la lista del proveedor (Excel, CSV o PDF) y se calcula el precio de venta con descuentos en cascada, margen, IVA, dólar y redondeo. Muestra qué sube, qué baja y cuánto, y avisa de los cambios sospechosos. |
+| **Dólar** | Los precios que salen de listas en dólares (actualizados o cargados con cotización) quedan anotados con su precio en USD y su regla. Se pone el dólar nuevo y se recalculan todos de una vez, con vista previa y respaldo. Registro en `%APPDATA%\Mostrador\dolar.json`. |
 | **Edición con Excel** | Exporta la tienda a una planilla, se edita en Excel y se vuelve a subir: muestra cada cambio antes de aplicarlo. |
 | **Copias de seguridad** | Copia completa de la tienda cuando se quiera, más copias automáticas antes de cada cambio masivo. |
 

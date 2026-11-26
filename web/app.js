@@ -16,6 +16,7 @@ const ICONOS = {
   inicio: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
   caja: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
   mas: '<path d="M12 5v14M5 12h14"/>',
+  dolar: '<path d="M12 2v20"/><path d="M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   etiqueta: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
   planilla: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
   escudo: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
@@ -328,6 +329,7 @@ const MENU = [
   { ruta: "marca", texto: "Cargar marca", icono: "subir" },
   { grupo: "Herramientas" },
   { ruta: "precios", texto: "Actualizar precios", icono: "etiqueta" },
+  { ruta: "dolar", texto: "Dólar", icono: "dolar" },
   { ruta: "excel", texto: "Edición con Excel", icono: "planilla" },
   { ruta: "respaldos", texto: "Copias de seguridad", icono: "escudo" },
   { grupo: "Cuenta" },
@@ -1270,7 +1272,7 @@ async function paginaPrecios(el) {
         <div class="campo"><label for="pr-iva">Sumar IVA</label><div class="prefijo"><span>%</span><input class="input" id="pr-iva" inputmode="decimal" placeholder="0" value="${esc(r.iva)}"></div>
           <span class="ayuda">Si la lista es «+ IVA» y vendés con IVA incluido, poné 21.</span></div>
         <div class="campo"><label for="pr-cot">Cotización del dólar</label><div class="prefijo"><span>$</span><input class="input" id="pr-cot" inputmode="decimal" placeholder="1" value="${esc(r.cotizacion)}"></div>
-          <span class="ayuda">Solo si la lista está en dólares. En pesos, dejalo vacío.</span></div>
+          <span class="ayuda" id="pr-cot-ayuda">Solo si la lista está en dólares. En pesos, dejalo vacío.</span></div>
         <div class="campo"><label for="pr-red">Redondear a</label><div class="fila">
           <select class="input" id="pr-red">${[["0", "Sin redondear"], ["1", "$1"], ["10", "$10"], ["50", "$50"], ["100", "$100"], ["500", "$500"], ["1000", "$1.000"]].map(([v, t]) => `<option value="${v}" ${String(r.redondeo) === v ? "selected" : ""}>${t}</option>`).join("")}</select>
           <select class="input" id="pr-modo-red">${[["cercano", "el más cercano"], ["arriba", "siempre arriba"], ["abajo", "siempre abajo"]].map(([v, t]) => `<option value="${v}" ${r.modo_redondeo === v ? "selected" : ""}>${t}</option>`).join("")}</select></div></div>
@@ -1329,6 +1331,17 @@ async function paginaPrecios(el) {
       paginaPrecios(el);
     };
     ej();
+    api("GET", "/api/dolar").then((d) => {
+      const ayuda = $("#pr-cot-ayuda", el);
+      if (!d.cotizacion || !ayuda) return;
+      ayuda.innerHTML += ` Tu dólar guardado: <a href="#" id="pr-cot-usar">${plata(d.cotizacion)}</a>. Con dólar, estos precios quedan anotados para <a href="#/dolar">recalcularlos</a>.`;
+      $("#pr-cot-usar", el).addEventListener("click", (e) => {
+        e.preventDefault();
+        r.cotizacion = String(d.cotizacion).replace(".", ",");
+        $("#pr-cot", el).value = r.cotizacion;
+        ej();
+      });
+    }).catch(() => {});
     return;
   }
 
@@ -1522,6 +1535,8 @@ async function paginaMarca(el) {
           <span class="ayuda">1,7 = ganás 70% sobre el costo.</span></div>
         <div class="campo"><label for="mk-iva">Sumar IVA</label><div class="prefijo"><span>%</span><input class="input" id="mk-iva" inputmode="decimal" placeholder="0" value="${esc(r.iva)}"></div>
           <span class="ayuda">Si la lista es «+ IVA» y vendés con IVA incluido, poné 21.</span></div>
+        <div class="campo"><label for="mk-cot">Cotización del dólar</label><div class="prefijo"><span>$</span><input class="input" id="mk-cot" inputmode="decimal" placeholder="Solo si la lista está en dólares" value="${esc(r.cotizacion)}"></div>
+          <span class="ayuda">Los productos en dólares se recalculan después desde <a href="#/dolar">Dólar</a>.</span></div>
         <div class="campo"><label for="mk-red">Redondear a</label><select class="input" id="mk-red">${[["0", "Sin redondear"], ["10", "$10"], ["100", "$100"], ["500", "$500"], ["1000", "$1.000"]].map(([v, t]) => `<option value="${v}" ${String(r.redondeo) === v ? "selected" : ""}>${t}</option>`).join("")}</select></div>
         <div class="campo"><label>Así queda</label><div class="ejemplo-regla" id="mk-ej"></div></div>
       </div>` : `<div class="grilla-3">${selector}</div>`}
@@ -1531,6 +1546,7 @@ async function paginaMarca(el) {
       r.descuentos = ($("#mk-desc", el)?.value || "").split(/[,;y]+/).map((x) => x.replace(/[%\-\s]/g, "")).filter(Boolean);
       r.multiplicador = $("#mk-mult", el)?.value || "";
       r.iva = $("#mk-iva", el)?.value || "";
+      r.cotizacion = $("#mk-cot", el)?.value || "";
       r.redondeo = $("#mk-red", el)?.value || "0";
     };
     const ej = () => {
@@ -1538,7 +1554,7 @@ async function paginaMarca(el) {
       leerRegla();
       $("#mk-ej", el).innerHTML = `Lista ${plata(10000)} ${ico("flecha", "tenue")} <span class="final">${plata(calcular(10000, r))}</span>`;
     };
-    $$("#mk-desc, #mk-mult, #mk-iva", el).forEach((i) => i.addEventListener("input", ej));
+    $$("#mk-desc, #mk-mult, #mk-iva, #mk-cot", el).forEach((i) => i.addEventListener("input", ej));
     $("#mk-red", el)?.addEventListener("change", ej);
     ej();
     $("#mk-clave", el).onchange = (e) => { MK.clave = e.target.value; MK.regla = reglaMarca(MK.clave); paginaMarca(el); };
@@ -1667,6 +1683,106 @@ async function verPlanMarca() {
   try {
     MK.plan = await api("POST", "/api/alta/vista", { alta_id: MK.archivo.alta_id, regla: MK.regla, asignacion: MK.asignacion });
   } catch (e) { avisar(e.message, "error"); }
+}
+
+/* =====================================================================
+   Dólar: recalcular los precios que salen de listas en dólares
+   ===================================================================== */
+const DL = { estado: null, valor: "", vista: null, elegidos: new Set(), filtro: "cambios" };
+const fmtDolar = (x) => (x ? plata(x) : "—");
+
+async function paginaDolar(el) {
+  const intro = "Los productos que cargaste o actualizaste con una lista en dólares quedan anotados con su precio en USD. Poné el dólar nuevo y la app recalcula todos esos precios con el mismo margen de siempre.";
+  if (!DL.estado) {
+    el.innerHTML = `<div class="pagina">${cabecera("Dólar", intro)}${cargando("Leyendo los productos en dólares…")}</div>`;
+    try { DL.estado = await api("GET", "/api/dolar"); } catch (e) { return errorPagina(el, e); }
+  }
+  const S = DL.estado;
+  const cuerpo = (html) => { el.innerHTML = `<div class="pagina">${cabecera("Dólar", intro)}${html}</div>`; };
+
+  if (!S.variantes) {
+    cuerpo(`<div class="tarjeta"><div class="vacio"><h3>Todavía no hay productos en dólares</h3>
+      <p>Se anotan solos la próxima vez que actualices precios con una lista en dólares (en <a href="#/precios">Actualizar precios</a>, poniendo la <strong>cotización del dólar</strong>) o que cargues una marca en dólares desde <a href="#/marca">Cargar marca</a>.</p>
+      ${S.cotizacion ? `<p class="tenue">Dólar guardado: ${fmtDolar(S.cotizacion)}</p>` : ""}</div></div>`);
+    return;
+  }
+
+  const V = DL.vista;
+  const panel = `<div class="tarjeta" style="margin-bottom:16px"><div class="cuerpo">
+      <div class="grilla-3" style="align-items:end">
+        <div class="campo"><label>Dólar con el que están calculados</label>
+          <div style="font-size:26px;font-weight:650">${fmtDolar(S.cotizacion)}</div>
+          <span class="ayuda">${S.actualizado ? `Desde el ${esc(fechaLinda(S.actualizado))}` : ""}</span></div>
+        <div class="campo"><label for="dl-valor">Dólar nuevo</label>
+          <div class="prefijo"><span>$</span><input class="input" id="dl-valor" inputmode="decimal" placeholder="Ej: 1450" value="${esc(DL.valor)}"></div>
+          <span class="ayuda">${plural(S.productos, "producto", "productos")} · ${plural(S.variantes, "variante", "variantes")} en dólares</span></div>
+        <div class="campo"><button class="btn primario" data-calcular>${ico("buscar")} Ver cómo quedan los precios</button></div>
+      </div>
+      <div class="chips" style="margin-top:12px">${S.marcas.map((m) => `<span class="chip">${esc(m.marca)} <span class="cuenta">${entero(m.variantes)}</span></span>`).join("")}</div>
+    </div></div>`;
+
+  let tabla = "";
+  if (V) {
+    const vis = V.cambios.filter((c) => ({ cambios: c.estado !== "igual", sube: c.estado === "sube", baja: c.estado === "baja", igual: c.estado === "igual" })[DL.filtro]);
+    const elegidos = V.cambios.filter((c) => DL.elegidos.has(c.clave) && c.estado !== "igual");
+    const todos = vis.filter((c) => c.estado !== "igual").every((c) => DL.elegidos.has(c.clave));
+    const filtros = [["cambios", "Con cambio", V.cambios.filter((c) => c.estado !== "igual").length], ["sube", "Suben", V.resumen.suben], ["baja", "Bajan", V.resumen.bajan], ["igual", "Sin cambio", V.resumen.iguales]];
+    tabla = `<div class="tarjeta">
+      <div class="barra-herr"><div class="chips">${filtros.map(([k, t, n]) => `<button class="chip ${DL.filtro === k ? "activo" : ""}" data-f="${k}">${t} <span class="cuenta">${entero(n)}</span></button>`).join("")}</div>
+        <span class="espacio"></span><span class="tenue" style="font-size:13px">Dólar ${fmtDolar(V.anterior)} ${ico("flecha", "tenue")} <strong class="texto-2">${fmtDolar(V.cotizacion)}</strong></span></div>
+      ${vis.length ? `<div class="tabla-caja" style="max-height:560px"><table class="tabla compacta">
+        <thead><tr><th style="width:34px">${DL.filtro !== "igual" ? `<input type="checkbox" class="check" id="dl-todos" ${todos ? "checked" : ""}>` : ""}</th>
+          <th>Producto</th><th>Marca</th><th class="num">USD</th><th class="num">Precio actual</th><th class="num">Precio nuevo</th><th class="num">Cambio</th></tr></thead>
+        <tbody>${vis.slice(0, 1000).map((c) => `<tr class="${DL.elegidos.has(c.clave) || c.estado === "igual" ? "" : "apagada"}">
+          <td>${c.estado !== "igual" ? `<input type="checkbox" class="check" data-k="${esc(c.clave)}" ${DL.elegidos.has(c.clave) ? "checked" : ""}>` : ""}</td>
+          <td><div style="font-weight:560">${esc(c.producto)}</div><div class="tenue" style="font-size:12.5px">${esc(c.variante)}${c.sku ? ` · <span class="mono">${esc(c.sku)}</span>` : ""}</div></td>
+          <td class="tenue">${esc(c.marca)}</td>
+          <td class="num tenue">USD ${Number(c.usd).toLocaleString(AR)}</td>
+          <td class="num">${c.precio_actual ? plata(c.precio_actual) : '<span class="tenue">sin precio</span>'}</td>
+          <td class="num"><strong>${plata(c.precio_nuevo)}</strong></td>
+          <td class="num">${c.dif_pct === null ? '<span class="insignia primario">nuevo</span>' : c.estado === "igual" ? '<span class="tenue">=</span>' : `<span class="${c.estado}">${ico(c.estado === "sube" ? "sube" : "baja")} ${porc(c.dif_pct)}</span>`}</td></tr>`).join("")}</tbody></table></div>`
+        : `<div class="vacio"><h3>Nada por acá</h3><p>No hay precios en este grupo.</p></div>`}
+      <div class="pie" style="position:sticky;bottom:0"><span class="espacio"></span>
+        <span class="texto-2"><strong>${plural(elegidos.length, "precio", "precios")}</strong> para cambiar</span>
+        <button class="btn primario" data-aplicar>${ico("check")} ${elegidos.length ? "Aplicar el dólar nuevo" : "Guardar el dólar"}</button></div></div>`;
+  }
+  cuerpo(panel + tabla);
+
+  const calcular = async () => {
+    DL.valor = $("#dl-valor", el).value.trim();
+    if (!numAR(DL.valor) || numAR(DL.valor) <= 1) return avisar("Poné el valor del dólar (por ejemplo 1450).", "error");
+    const b = $("[data-calcular]", el);
+    b.disabled = true;
+    b.innerHTML = '<div class="rueda" style="width:15px;height:15px;border-width:2px"></div> Calculando…';
+    try {
+      DL.vista = await api("POST", "/api/dolar/vista", { cotizacion: DL.valor });
+      DL.elegidos = new Set(DL.vista.cambios.filter((c) => c.elegido).map((c) => c.clave));
+      DL.filtro = "cambios";
+    } catch (e) { avisar(e.message, "error"); }
+    paginaDolar(el);
+  };
+  $("[data-calcular]", el).onclick = calcular;
+  $("#dl-valor", el).onkeydown = (e) => { if (e.key === "Enter") calcular(); };
+  $$("[data-f]", el).forEach((b) => b.onclick = () => { DL.filtro = b.dataset.f; paginaDolar(el); });
+  $$("[data-k]", el).forEach((c) => c.onchange = () => { c.checked ? DL.elegidos.add(c.dataset.k) : DL.elegidos.delete(c.dataset.k); paginaDolar(el); });
+  $("#dl-todos", el)?.addEventListener("change", (e) => {
+    V.cambios.filter((c) => c.estado !== "igual" && ({ cambios: true, sube: c.estado === "sube", baja: c.estado === "baja" })[DL.filtro])
+      .forEach((c) => (e.target.checked ? DL.elegidos.add(c.clave) : DL.elegidos.delete(c.clave)));
+    paginaDolar(el);
+  });
+  $("[data-aplicar]", el)?.addEventListener("click", async () => {
+    const elegidos = V.cambios.filter((c) => DL.elegidos.has(c.clave) && c.estado !== "igual");
+    const ok = await confirmar(`¿Pasar el dólar a ${fmtDolar(V.cotizacion)}?`,
+      elegidos.length ? `<p style="margin:0 0 12px">Se cambian <strong>${plural(elegidos.length, "precio", "precios")}</strong> de productos en dólares.</p>
+         <div class="aviso-caja">${ico("escudo")}<div>Antes de cambiar se guarda un respaldo de estos productos.</div></div>`
+        : "<p>No cambia ningún precio: solo se guarda el dólar nuevo.</p>", { texto: "Aplicar", icono: "dolar" });
+    if (!ok) return;
+    try {
+      const { tarea } = await api("POST", "/api/dolar/aplicar", { vista_id: V.vista_id, claves: elegidos.map((c) => c.clave) });
+      const t = await seguirTarea(tarea, `Dólar a ${fmtDolar(V.cotizacion)}`, { exito: (r) => `Listo: ${plural(r.hechos, "precio actualizado", "precios actualizados")} y el dólar quedó en ${fmtDolar(V.cotizacion)}.` });
+      if (t?.estado === "listo" || t?.estado === "cancelada") { DL.estado = null; DL.vista = null; DL.valor = ""; E.paquete = null; paginaDolar(el); }
+    } catch (e) { avisar(e.message, "error"); }
+  });
 }
 
 /* =====================================================================
@@ -1876,7 +1992,7 @@ function paginaConfig(el) {
    Arranque
    ===================================================================== */
 const PAGINAS = {
-  inicio: paginaInicio, productos: paginaProductos, nuevo: paginaNuevo, marca: paginaMarca, precios: paginaPrecios,
+  inicio: paginaInicio, productos: paginaProductos, nuevo: paginaNuevo, marca: paginaMarca, precios: paginaPrecios, dolar: paginaDolar,
   excel: paginaExcel, respaldos: paginaRespaldos, config: paginaConfig,
 };
 
