@@ -1,30 +1,26 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-tema="oscuro">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08080B">
   <meta name="clave" content="{{CLAVE}}">
   <meta name="version" content="{{VERSION}}">
   <title>{{NOMBRE}}</title>
   <link rel="icon" href="/web/icono.svg" type="image/svg+xml">
+  <link rel="preload" href="/web/fuentes/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/web/estilos.css">
+  <!-- Tema y tamaño de letra antes de dibujar (si no, se ve un parpadeo claro al abrir) -->
+  <script>try{var r=document.documentElement,t=JSON.parse(localStorage.getItem("mostrador.tema")||"null"),l=JSON.parse(localStorage.getItem("mostrador.letra")||"null");r.dataset.tema=t==="claro"||t==="auto"?t:"oscuro";if(l==="grande")r.dataset.letra=l}catch(e){}</script>
 </head>
 <body>
   <div id="app" class="app">
-    <aside class="lateral" id="lateral">
-      <div class="marca-app">
-        <img src="/web/icono.svg" alt="" width="30" height="30">
-        <div>
-          <strong>{{NOMBRE}}</strong>
-          <small id="nombre-tienda">Sin conectar</small>
-        </div>
-      </div>
-      <nav id="menu" class="menu"></nav>
-      <div class="lateral-pie">
-        <span class="version">v{{VERSION}}</span>
-      </div>
-    </aside>
-    <main class="principal" id="principal"></main>
+    <nav class="app-nav" id="app-nav" aria-label="Secciones"></nav>
+    <div class="app-principal">
+      <div class="franja-conexion" id="banda-sistema" role="alert" hidden></div>
+      <div id="pestanas"></div>
+      <main id="principal"></main>
+    </div>
   </div>
   <div id="capa-modal"></div>
   <div id="avisos" class="avisos" aria-live="polite"></div>

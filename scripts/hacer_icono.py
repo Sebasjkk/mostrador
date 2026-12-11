@@ -15,7 +15,7 @@ LADO = 512
 
 def degradado(lado):
     im = Image.new("RGB", (lado, lado))
-    a, b = (0x4C, 0x6F, 0xFF), (0x2A, 0x3F, 0xB8)
+    a, b = (0x8B, 0x5C, 0xF6), (0x63, 0x66, 0xF1)
     px = im.load()
     for y in range(lado):
         for x in range(lado):

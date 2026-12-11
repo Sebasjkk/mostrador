@@ -13,15 +13,15 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 
 /* ------------------------------------------------------------ íconos */
 const ICONOS = {
-  inicio: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
-  caja: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+  inicio: '<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/>',
+  caja: '<path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/>',
   mas: '<path d="M12 5v14M5 12h14"/>',
-  dolar: '<path d="M12 2v20"/><path d="M17 5.5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
-  etiqueta: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+  dolar: '<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.5 5.8 4.3 0 1.3-1.2 2.1-2.9 2.1-1.4 0-2.5-.6-3-1.6M12 6v1.8M12 16.3V18"/>',
+  etiqueta: '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0z"/><circle cx="8" cy="8" r="1.4"/>',
   planilla: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
   escudo: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
-  ajustes: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
-  buscar: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  ajustes: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  buscar: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
   recargar: '<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/>',
   check: '<path d="M5 12.5 10 17 19 7"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -48,13 +48,14 @@ const ICONOS = {
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   luna: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
   monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-  reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  reloj: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 4.5v3.8h3.8"/><path d="M12 8v4.3l2.8 1.8"/>',
   lista: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   lapiz: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
   sube: '<path d="M7 17 17 7M9 7h8v8"/>',
   baja: '<path d="M7 7l10 10M17 9v8H9"/>',
   enlace: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   rayo: '<path d="M13 3 4 14h7l-1 7 9-11h-7z"/>',
+  puntos: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>',
   estrella: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 };
 const ico = (n, cls = "") => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n] || ""}</svg>`;
@@ -133,11 +134,14 @@ function recargar() {
   location.reload();
 }
 
-function bandaSistema(texto) {
+/* Franja de arriba (ámbar, con un punto que late) mientras el programa no responde. */
+function bandaSistema(texto, detalle = "Cuando vuelva, la página se recarga sola.") {
   let b = $("#banda-sistema");
-  if (!texto) { b?.remove(); return; }
-  if (!b) { b = document.createElement("div"); b.id = "banda-sistema"; b.className = "banda-sistema"; document.body.append(b); }
-  b.innerHTML = `<div class="rueda" style="width:16px;height:16px;border-width:2px"></div><div>${esc(texto)}</div>`;
+  if (!b && !texto) return;
+  if (!b) { b = document.createElement("div"); b.id = "banda-sistema"; b.className = "franja-conexion flotante"; b.setAttribute("role", "alert"); document.body.prepend(b); }
+  b.hidden = !texto;
+  if (texto) b.innerHTML = `<span class="franja-punto"></span><div class="franja-texto"><strong>${esc(texto)}</strong><span>${esc(detalle)}</span></div>`;
+  pintarConexion(!texto);
 }
 
 async function vigilarPrograma() {
@@ -217,7 +221,7 @@ function seguirTarea(tid, titulo, { exito } = {}) {
         <div style="flex:1;min-width:0;padding-top:2px"><h2>${esc(titulo)}</h2><p class="tenue" data-texto style="margin-top:2px">Empezando…</p></div></div>
       <div class="cuerpo pila">
         <div class="progreso indeterminado"><div style="width:0"></div></div>
-        <div class="fila tenue" style="font-size:13px;margin-top:-4px"><span data-cuenta></span><span class="espacio"></span><span data-tiempo></span></div>
+        <div class="fila tenue" style="font-size:.82rem;margin-top:-4px"><span data-cuenta></span><span class="espacio"></span><span data-tiempo></span></div>
         <div data-final></div>
         <details class="ayuda-plegable"><summary>${ico("lista")} Ver el detalle de lo que va haciendo</summary>
           <div class="contenido"><div class="registro" data-registro></div></div></details>
@@ -271,7 +275,7 @@ function seguirTarea(tid, titulo, { exito } = {}) {
         const msj = exito ? exito(r) : (r.hechos !== undefined ? `Listo: ${plural(r.hechos, "cambio aplicado", "cambios aplicados")}.` : "Listo.");
         html = `<div class="aviso-caja ${cancelada ? "alerta" : "exito"}">${ico(cancelada ? "alerta" : "check")}<div>
           ${cancelada ? "Se canceló. Lo que ya estaba hecho quedó hecho. " : ""}${msj}
-          ${r.respaldo ? `<div class="tenue" style="margin-top:4px;font-size:13px">Antes de cambiar se guardó un respaldo: <span class="mono">${esc(r.respaldo)}</span></div>` : ""}</div></div>`;
+          ${r.respaldo ? `<div class="tenue" style="margin-top:4px;font-size:.82rem">Antes de cambiar se guardó un respaldo: <span class="mono">${esc(r.respaldo)}</span></div>` : ""}</div></div>`;
         if (errores.length) {
           html += `<div class="aviso-caja alerta" style="margin-top:10px">${ico("alerta")}<div><strong>${plural(errores.length, "cosa no se pudo hacer", "cosas no se pudieron hacer")}:</strong>
             <ul style="margin:6px 0 0;padding-left:18px">${errores.slice(0, 15).map((e) => `<li>${esc(e)}</li>`).join("")}</ul>
@@ -301,57 +305,302 @@ async function paquete() {
   return traerPaquete();
 }
 
+/* ------------------------------------------------------------ tema (oscuro / claro) y tamaño de letra
+   El oscuro es el predeterminado. "auto" sigue lo que tenga elegido Windows. Se aplica antes de
+   dibujar (script en el <head> de index.html); acá se cambia desde el panel de estado o Configuración. */
+const TEMAS = [["oscuro", "Oscuro"], ["claro", "Claro"], ["auto", "Automático"]];
+const LETRAS = [["normal", "Normal"], ["grande", "Grande"]];
+const leerTema = () => { const t = guardado.leer("tema", "oscuro"); return t === "claro" || t === "auto" ? t : "oscuro"; };
+const leerLetra = () => (guardado.leer("letra", "normal") === "grande" ? "grande" : "normal");
+const oscuroDelEquipo = window.matchMedia("(prefers-color-scheme: dark)");
 function aplicarTema(t) {
   const r = document.documentElement;
-  if (t === "claro") r.dataset.theme = "light";
-  else if (t === "oscuro") r.dataset.theme = "dark";
-  else delete r.dataset.theme;
+  r.dataset.tema = t;
+  const oscuro = t === "oscuro" || (t === "auto" && oscuroDelEquipo.matches);
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.content = oscuro ? "#08080B" : "#F3F3F7";
+  $$(".tema-op[data-tema]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tema === t)));
+}
+function aplicarLetra(l) {
+  if (l === "grande") document.documentElement.dataset.letra = "grande"; else delete document.documentElement.dataset.letra;
+  $$(".tema-op[data-letra]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.letra === l)));
+}
+function elegirTema(t) { guardado.escribir("tema", t); aplicarTema(t); }
+function elegirLetra(l) { guardado.escribir("letra", l); aplicarLetra(l); }
+oscuroDelEquipo.addEventListener?.("change", () => aplicarTema(leerTema()));
+/* Botonera de opciones: Oscuro / Claro / Automático y Normal / Grande */
+const botonera = (opciones, dato, actual, nombre) => `<div class="tema" role="group" aria-label="${esc(nombre)}">${opciones.map(([id, texto]) =>
+  `<button type="button" class="tema-op" data-${dato}="${id}" aria-pressed="${actual === id}">${esc(texto)}</button>`).join("")}</div>`;
+const selectorTema = () => botonera(TEMAS, "tema", leerTema(), "Tema");
+const selectorLetra = () => botonera(LETRAS, "letra", leerLetra(), "Tamaño de letra");
+
+/* ------------------------------------------------------------ piezas de las pantallas */
+/* Mientras carga: una línea con lo que está haciendo y renglones grises que brillan. */
+const cargando = (t = "Cargando…", filas = 5) => `<div class="cargando"><div class="cargando-texto"><span class="rueda"></span>${esc(t)}</div>
+  <div class="esqueleto">${'<div class="esq-fila"><span class="esq esq-larga"></span><span class="esq esq-corta"></span><span class="esq esq-num"></span></div>'.repeat(filas)}</div></div>`;
+
+/* Encabezado: título, "?" con la explicación de la pantalla (se abre en una ventana),
+   la hora de los datos (texto chico) y los botones a la derecha. */
+const AYUDAS = {};
+const cabecera = (titulo, ayuda = "", acciones = "", datos = "") => {
+  if (ayuda) AYUDAS[titulo] = ayuda;
+  return `<div class="cabecera"><div class="textos"><h1>${esc(titulo)}</h1>${ayuda
+    ? `<button type="button" class="boton-ayuda" data-ayuda="${esc(titulo)}" title="Qué es esta pantalla" aria-label="Qué es esta pantalla">?</button>` : ""}</div>
+    ${datos || acciones ? `<div class="acciones-cab">${datos ? `<span class="datos">${datos}</span>` : ""}${acciones}</div>` : ""}</div>`;
+};
+function mostrarAyuda(titulo) {
+  modal({ titulo, html: `<p class="texto-ayuda">${AYUDAS[titulo] || ""}</p>`, botones: [{ texto: "Entendido", clase: "primario", valor: true }] });
 }
 
-const cargando = (t = "Cargando…") => `<div class="cargando"><div class="rueda"></div>${esc(t)}</div>`;
-const cabecera = (titulo, texto, acciones = "") =>
-  `<div class="cabecera"><div class="textos"><h1>${esc(titulo)}</h1>${texto ? `<p>${texto}</p>` : ""}</div>${acciones ? `<div class="fila">${acciones}</div>` : ""}</div>`;
-
 function errorPagina(el, e) {
-  el.innerHTML = `<div class="pagina"><div class="aviso-caja peligro">${ico("alerta")}<div>
+  el.innerHTML = `<div class="pagina"><div class="aviso-caja peligro" style="margin-top:28px">${ico("alerta")}<div>
     <strong>No se pudo cargar</strong><p>${esc(e.message)}</p>
     <div class="fila" style="margin-top:10px"><button class="btn chico" data-reintentar>${ico("recargar")} Reintentar</button>
     ${e.status === 401 ? '<a class="btn chico" href="#/config">Ir a Configuración</a>' : ""}</div></div></div></div>`;
   $("[data-reintentar]", el).onclick = render;
 }
 
-/* ------------------------------------------------------------ navegación */
-const MENU = [
-  { grupo: "Tienda" },
-  { ruta: "inicio", texto: "Inicio", icono: "inicio" },
-  { ruta: "productos", texto: "Productos", icono: "caja" },
-  { ruta: "nuevo", texto: "Nuevo producto", icono: "mas" },
-  { ruta: "marca", texto: "Cargar marca", icono: "subir" },
-  { grupo: "Herramientas" },
-  { ruta: "precios", texto: "Actualizar precios", icono: "etiqueta" },
-  { ruta: "dolar", texto: "Dólar", icono: "dolar" },
-  { ruta: "excel", texto: "Edición con Excel", icono: "planilla" },
-  { ruta: "respaldos", texto: "Copias de seguridad", icono: "escudo" },
-  { grupo: "Cuenta" },
-  { ruta: "config", texto: "Configuración", icono: "ajustes" },
+/* ------------------------------------------------------------ navegación
+   PC: columna flotante a la izquierda con el menú en árbol (las secciones con varias pantallas
+   se despliegan). Celular o ventana angosta: barra de pestañas abajo y "Más". */
+const SECCIONES = [
+  { id: "inicio", titulo: "Inicio", corto: "Inicio", icono: "inicio", movil: true },
+  { id: "productos", titulo: "Productos", corto: "Productos", icono: "caja", movil: true },
+  { id: "precios", titulo: "Precios", corto: "Precios", icono: "etiqueta", movil: true },
+  { id: "excel", titulo: "Edición con Excel", corto: "Excel", icono: "planilla", movil: true },
+  { id: "respaldos", titulo: "Copias de seguridad", corto: "Copias", icono: "escudo" },
 ];
+/* Pantallas, en el orden en que aparecen debajo de su sección */
+const MODULOS = [
+  { id: "inicio", seccion: "inicio", titulo: "Inicio", icono: "inicio" },
+  { id: "productos", seccion: "productos", titulo: "Todos los productos", icono: "caja" },
+  { id: "nuevo", seccion: "productos", titulo: "Nuevo producto", icono: "mas" },
+  { id: "marca", seccion: "productos", titulo: "Cargar marca", icono: "subir" },
+  { id: "precios", seccion: "precios", titulo: "Actualizar precios", icono: "etiqueta" },
+  { id: "dolar", seccion: "precios", titulo: "Dólar", icono: "dolar" },
+  { id: "excel", seccion: "excel", titulo: "Edición con Excel", icono: "planilla" },
+  { id: "respaldos", seccion: "respaldos", titulo: "Copias de seguridad", icono: "escudo" },
+  { id: "config", seccion: null, titulo: "Configuración", icono: "ajustes" },
+];
+const paginasDe = (idSeccion) => MODULOS.filter((m) => m.seccion === idSeccion);
+const seccionDe = (idModulo) => (MODULOS.find((m) => m.id === idModulo) || {}).seccion;
+/* Al tocar una sección se vuelve a la última pantalla que se usó ahí */
+const hrefSeccion = (s) => { const pags = paginasDe(s.id); const ult = guardado.leer("seccion_" + s.id, ""); return "#/" + (pags.find((m) => m.id === ult) || pags[0]).id; };
+const esPC = () => window.matchMedia("(min-width: 960px)").matches;
+const svgNav = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONOS[n] || ""}</svg>`;
 
 const rutaActual = () => location.hash.replace(/^#\/?/, "").split("?")[0] || "inicio";
 const parametros = () => new URLSearchParams(location.hash.split("?")[1] || "");
 
+const nombreTienda = () => { const t = E.estado?.tienda || {}; return t.nombre || (t.id ? `Tienda ${t.id}` : "tu tienda"); };
+const logoHtml = () => `<span class="logo"><span class="logo-cubo" aria-hidden="true"><img src="/web/icono.svg" alt=""></span>
+  <span class="logo-textos"><span class="logo-texto">${esc(document.title)}</span><span class="logo-tienda">${esc(nombreTienda())}</span></span></span>`;
+
+/* Punto verde (conectado) o rojo (el programa no responde): en la columna, en el panel y en el celular */
+let conexionOk = true;
+function pintarConexion(ok = conexionOk) {
+  conexionOk = ok;
+  for (const c of $$("#conexion, #conexion-riel, #conexion-movil")) {
+    c.classList.toggle("ok", ok); c.classList.toggle("mal", !ok);
+  }
+  const txt = ok ? `Conectado a ${nombreTienda()}` : `${document.title} no responde`;
+  if ($("#conexion")) $("#conexion").textContent = txt;
+  if ($("#conexion-movil")) $("#conexion-movil").textContent = ok ? "Conectado" : "Sin conexión";
+  const b = $("#boton-estado"); if (b) b.title = txt;
+}
+
+/* Panel del estado (punto de abajo de la columna): conexión, versión, tema, letra y accesos */
+function armarPanelEstado() {
+  if ($("#menu-estado")) return;
+  const p = document.createElement("div");
+  p.id = "menu-estado"; p.className = "menu-estado"; p.setAttribute("popover", "");
+  document.body.append(p);
+}
+function pintarPanelEstado() {
+  const p = $("#menu-estado");
+  if (!p) return;
+  const t = E.estado?.tienda || {};
+  p.innerHTML = `<div class="conexion" id="conexion"></div><p class="version">${esc(document.title)} v${esc(VERSION)}</p>
+    <h3>Tema</h3>${selectorTema()}<h3>Tamaño de letra</h3>${selectorLetra()}
+    <div class="acciones-estado">
+      ${t.url ? `<button type="button" data-web="${esc(t.url)}">${svgNav("externo")}<span>Ver mi tienda</span></button>` : ""}
+      <button type="button" data-paleta>${svgNav("buscar")}<span>Buscar en todo</span></button>
+      <a href="#/config">${svgNav("ajustes")}<span>Configuración</span></a></div>`;
+  $$("[data-web]", p).forEach((b) => b.onclick = () => { p.hidePopover?.(); abrirWeb(b.dataset.web); });
+  $("[data-paleta]", p).onclick = () => { p.hidePopover?.(); paleta(); };
+  $$("a", p).forEach((a) => a.addEventListener("click", () => p.hidePopover?.()));
+  pintarConexion();
+}
+
+function armarNav(activo) {
+  const nav = $("#app-nav");
+  const secActiva = seccionDe(activo);
+  const abiertas = new Set(guardado.leer("menu_abierto", []));
+  const items = SECCIONES.map((s) => {
+    const pags = paginasDe(s.id);
+    const conSub = pags.length > 1;
+    const abierta = conSub && (s.id === secActiva || abiertas.has(s.id));
+    return `<li class="nav-item${s.movil ? "" : " solo-pc"}${conSub ? " con-sub" : ""}${abierta ? " abierto" : ""}" data-seccion="${s.id}">
+      <a href="${hrefSeccion(s)}" title="${esc(s.titulo)}"${s.id === secActiva ? ' aria-current="page"' : ""}${conSub ? ` aria-controls="nav-sub-${s.id}" aria-expanded="${abierta}"` : ""}>${svgNav(s.icono)}<span class="largo">${esc(s.titulo)}</span><span class="corto">${esc(s.corto)}</span>${conSub ? '<span class="nav-flecha" aria-hidden="true"></span>' : ""}</a>
+      ${conSub ? `<ul class="nav-sub" id="nav-sub-${s.id}">${pags.map((m) => `<li><a href="#/${m.id}"${m.id === activo ? ' aria-current="page"' : ""}>${esc(m.titulo)}</a></li>`).join("")}</ul>` : ""}</li>`;
+  }).join("");
+  const enMas = SECCIONES.some((s) => s.id === secActiva && !s.movil) || activo === "config";
+  nav.innerHTML = `<a class="marca" href="#/inicio" title="${esc(document.title)}" aria-label="${esc(document.title)} (inicio)">${logoHtml()}</a>
+    <button type="button" class="boton-riel" data-paleta title="Buscar en todo: pantallas y productos (Ctrl K)" aria-label="Buscar (Ctrl K)">${svgNav("buscar")}<span class="atajo-texto">Buscar en todo</span><kbd class="atajo-tecla">Ctrl K</kbd></button>
+    <ul class="nav-lista">${items}
+      <li class="nav-item solo-movil"><a href="#" role="button" data-mas${enMas ? ' aria-current="page"' : ""}>${svgNav("puntos")}<span class="corto">Más</span></a></li></ul>
+    <div class="nav-abajo">
+      <a class="boton-riel" href="#/config" title="Configuración" aria-label="Configuración"${activo === "config" ? ' aria-current="page"' : ""}>${svgNav("ajustes")}</a>
+      <button type="button" class="boton-riel boton-estado" id="boton-estado" popovertarget="menu-estado" aria-label="Estado y preferencias"><span class="conexion" id="conexion-riel"></span></button>
+    </div>`;
+  // PC: las secciones con varias pantallas se despliegan al tocarlas (se recuerda cuáles quedaron abiertas)
+  $$(".nav-item.con-sub > a", nav).forEach((a) => a.addEventListener("click", (e) => {
+    if (!esPC()) return;
+    e.preventDefault();
+    const li = a.parentElement, id = li.dataset.seccion;
+    const ab = !li.classList.contains("abierto");
+    li.classList.toggle("abierto", ab); a.setAttribute("aria-expanded", String(ab));
+    const set = new Set(guardado.leer("menu_abierto", []));
+    if (ab) set.add(id); else set.delete(id);
+    guardado.escribir("menu_abierto", [...set]);
+  }));
+  $("[data-paleta]", nav).onclick = () => paleta();
+  $("[data-mas]", nav).onclick = (e) => { e.preventDefault(); menuMas(activo); };
+  const ul = $(".nav-lista", nav);
+  const marcarMas = () => ul.classList.toggle("hay-mas", ul.scrollHeight - ul.scrollTop - ul.clientHeight > 4);
+  ul.addEventListener("scroll", marcarMas, { passive: true });
+  requestAnimationFrame(marcarMas);
+
+  // Celular: logo y conexión arriba (tocar la conexión abre el panel)
+  let barra = $("#barra-movil");
+  if (!barra) {
+    barra = document.createElement("div");
+    barra.id = "barra-movil"; barra.className = "barra-movil";
+    $(".app-principal").prepend(barra);
+  }
+  barra.innerHTML = `<a class="marca" href="#/inicio">${logoHtml()}</a>
+    <button type="button" class="conexion" id="conexion-movil" popovertarget="menu-estado" style="background:none;border:0;font:inherit;font-size:.8rem;cursor:pointer;padding:6px 0"></button>`;
+
+  // Celular: pestañas arriba para pasar entre las pantallas de la sección
+  const pags = paginasDe(secActiva);
+  $("#pestanas").innerHTML = pags.length > 1 ? `<div class="pagina-pestanas"><nav class="pestanas-seccion" aria-label="Pantallas de la sección">${pags.map((m) =>
+    `<a class="pestana-seccion" href="#/${m.id}"${m.id === activo ? ' aria-current="page"' : ""}>${esc(m.titulo)}</a>`).join("")}</nav></div>` : "";
+  pintarPanelEstado();
+}
+
+/* Celular: las secciones que no entran en la barra de abajo van en "Más" */
+function menuMas(activo) {
+  $("#hoja-mas")?.remove();
+  const d = document.createElement("dialog");
+  d.id = "hoja-mas"; d.className = "hoja-mas";
+  const enlace = (m) => `<li><a href="#/${m.id}"${m.id === activo ? ' aria-current="page"' : ""}>${svgNav(m.icono)}${esc(m.titulo)}</a></li>`;
+  d.innerHTML = `<ul class="hoja-lista">${SECCIONES.map((s) => `<li class="hoja-grupo">${esc(s.titulo)}</li>${paginasDe(s.id).map(enlace).join("")}`).join("")}
+      <li class="hoja-grupo">${esc(document.title)}</li>${enlace(MODULOS.find((m) => m.id === "config"))}</ul>
+    <div class="hoja-tema"><span class="hoja-grupo">Tema</span>${selectorTema()}</div>
+    <button class="btn" type="button" data-cerrar>Cerrar</button>`;
+  document.body.append(d);
+  const cerrar = () => { d.close(); d.remove(); };
+  $("[data-cerrar]", d).onclick = cerrar;
+  $$("a", d).forEach((a) => a.addEventListener("click", cerrar));
+  d.addEventListener("click", (e) => { if (e.target === d) cerrar(); });
+  d.addEventListener("close", () => d.remove());
+  d.showModal();
+}
+
+/* ------------------------------------------------------------ buscar en todo (Ctrl K)
+   Pantallas, productos (por nombre, marca o SKU) y acciones rápidas (cambiar el tema). */
+function resaltar(texto, q) {
+  const t = String(texto ?? "");
+  if (!q) return esc(t);
+  const i = sinTildes(t).indexOf(q);
+  return i < 0 ? esc(t) : esc(t.slice(0, i)) + "<mark>" + esc(t.slice(i, i + q.length)) + "</mark>" + esc(t.slice(i + q.length));
+}
+function paleta() {
+  if (!E.estado?.conectado) return;
+  if ($("#paleta")?.open) return;
+  $("#paleta")?.remove();
+  const d = document.createElement("dialog");
+  d.id = "paleta"; d.className = "paleta"; d.setAttribute("aria-label", "Buscar en todo");
+  d.innerHTML = `<div class="paleta-buscar">${svgNav("buscar")}<input type="search" placeholder="Buscar pantalla o producto: nombre, marca o SKU…" autocomplete="off" spellcheck="false" aria-label="Buscar"><kbd>Esc</kbd></div>
+    <ul class="paleta-lista" role="listbox"></ul>
+    <div class="paleta-pie"><span><kbd>↑</kbd><kbd>↓</kbd>moverse</span><span><kbd>Enter</kbd>abrir</span><span><kbd>Esc</kbd>cerrar</span></div>`;
+  document.body.append(d);
+  const input = $("input", d), lista = $(".paleta-lista", d);
+  let ops = [], sel = 0;
+  const cerrar = () => { if (d.open) d.close(); };
+  const irA = (hash) => { cerrar(); if (location.hash === hash) render(); else location.hash = hash; };
+  if (!E.paquete) paquete().then(() => { if (d.isConnected) pintar(); }).catch(() => {});
+  function pintar() {
+    const q = sinTildes(input.value.trim());
+    const ts = q.split(/\s+/).filter(Boolean);
+    const coincide = (txt) => ts.every((t) => txt.includes(t));
+    const pantallas = MODULOS.filter((m) => !q || coincide(sinTildes(m.titulo + " " + (SECCIONES.find((s) => s.id === m.seccion)?.titulo || ""))))
+      .map((m) => ({ g: "Pantallas", ic: m.icono, t: m.titulo, sub: SECCIONES.find((s) => s.id === m.seccion && s.titulo !== m.titulo)?.titulo || "", ir: () => irA("#/" + m.id) }));
+    let prods = [];
+    if (q && E.paquete) {
+      prods = E.paquete.productos.map((p) => {
+        const nom = sinTildes(p.nombre), skus = p.variantes.map((v) => sinTildes(v.sku)).join(" ");
+        if (!coincide(nom + " " + sinTildes(p.marca) + " " + skus)) return null;
+        const sku = p.variantes.find((v) => sinTildes(v.sku).includes(ts[0]))?.sku || p.variantes[0]?.sku || "";
+        return { p, sku, puntos: nom.startsWith(ts[0]) ? 0 : nom.includes(" " + ts[0]) ? 1 : 2 };
+      }).filter(Boolean).sort((a, b) => a.puntos - b.puntos || a.p.nombre.localeCompare(b.p.nombre)).slice(0, 30)
+        .map(({ p, sku }) => ({ g: "Productos", ic: "caja", t: p.nombre, sub: [p.marca, sku].filter(Boolean).join(" · "), ir: () => irA("#/productos?abrir=" + p.id) }));
+    }
+    const acciones = TEMAS.map(([id, n]) => ({ g: "Acciones", ic: id === "claro" ? "sol" : id === "oscuro" ? "luna" : "monitor", t: `Tema ${n.toLowerCase()}`, sub: leerTema() === id ? "en uso" : "", ir: () => { elegirTema(id); cerrar(); } }))
+      .filter((a) => q && coincide(sinTildes(a.t + " tema apariencia")));
+    ops = [...pantallas, ...prods, ...acciones];
+    sel = Math.min(sel, Math.max(0, ops.length - 1));
+    let grupo = "";
+    lista.innerHTML = ops.length ? ops.map((o, i) => {
+      const cab = o.g !== grupo ? `<li class="paleta-grupo" role="presentation">${esc((grupo = o.g))}</li>` : "";
+      return `${cab}<li class="paleta-op" role="option" data-i="${i}" aria-selected="${i === sel}">${svgNav(o.ic)}<span class="txt">${resaltar(o.t, ts[0])}</span>${o.sub ? `<span class="sub">${esc(o.sub)}</span>` : ""}</li>`;
+    }).join("") : `<li class="paleta-vacio">${q && !E.paquete ? "Leyendo los productos de tu tienda…" : "No se encontró nada con eso."}</li>`;
+  }
+  const marcar = (i) => {
+    sel = i;
+    $$(".paleta-op", lista).forEach((li) => li.setAttribute("aria-selected", String(+li.dataset.i === sel)));
+    $(`.paleta-op[data-i="${sel}"]`, lista)?.scrollIntoView({ block: "nearest" });
+  };
+  input.addEventListener("input", () => { sel = 0; pintar(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (ops.length) marcar((sel + 1) % ops.length); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (ops.length) marcar((sel - 1 + ops.length) % ops.length); }
+    else if (e.key === "Enter") { e.preventDefault(); ops[sel]?.ir(); }
+  });
+  lista.addEventListener("mousemove", (e) => { const li = e.target.closest(".paleta-op"); if (li && +li.dataset.i !== sel) marcar(+li.dataset.i); });
+  lista.addEventListener("click", (e) => { const li = e.target.closest(".paleta-op"); if (li) ops[+li.dataset.i]?.ir(); });
+  d.addEventListener("click", (e) => { if (e.target === d) cerrar(); });
+  d.addEventListener("close", () => d.remove());
+  pintar();
+  d.showModal();
+  input.focus();
+}
+
+/* Atajos y clics que valen en todas las pantallas */
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); paleta(); }
+});
+document.addEventListener("click", (e) => {
+  const op = e.target.closest(".tema-op");
+  if (op?.dataset.tema) elegirTema(op.dataset.tema);
+  if (op?.dataset.letra) elegirLetra(op.dataset.letra);
+  const ay = e.target.closest("[data-ayuda]");
+  if (ay) mostrarAyuda(ay.dataset.ayuda);
+});
+
 function render() {
   cerrarCajon();
+  $("#hoja-mas")?.remove();
   const conectado = E.estado?.conectado;
-  $("#lateral").classList.toggle("oculto", !conectado);
+  $("#app").classList.toggle("sin-nav", !conectado);
   const el = $("#principal");
-  if (!conectado) return paginaBienvenida(el);
-  const t = E.estado.tienda || {};
-  $("#nombre-tienda").textContent = t.nombre || `Tienda ${t.id}`;
+  if (!conectado) { $("#app-nav").innerHTML = ""; $("#pestanas").innerHTML = ""; $("#barra-movil")?.remove(); return paginaBienvenida(el); }
   const ruta = PAGINAS[rutaActual()] ? rutaActual() : "inicio";
-  $("#menu").innerHTML = MENU.map((m) => m.grupo
-    ? `<div class="grupo">${esc(m.grupo)}</div>`
-    : `<a href="#/${m.ruta}" class="${m.ruta === ruta ? "activo" : ""}">${ico(m.icono)}<span>${esc(m.texto)}</span></a>`).join("");
-  el.scrollTop = 0;
+  const sec = seccionDe(ruta);
+  if (sec) guardado.escribir("seccion_" + sec, ruta);
+  armarPanelEstado();
+  armarNav(ruta);
+  window.scrollTo(0, 0);
   PAGINAS[ruta](el);
 }
 
@@ -383,7 +632,7 @@ function paginaBienvenida(el) {
       <div class="cab"><h2>${modoConexion === "token" ? "Conectá tu tienda" : "Conexión avanzada"}</h2></div>
       <div class="cuerpo" id="conexion"></div>
     </div>
-    <p class="tenue" style="text-align:center;margin-top:16px;font-size:12.5px">${ico("escudo")} La conexión se guarda solo en esta computadora. La app nunca manda tus datos a ningún otro lado.</p>
+    <p class="tenue" style="text-align:center;margin-top:16px;font-size:.78rem">${ico("escudo")} La conexión se guarda solo en esta computadora. La app nunca manda tus datos a ningún otro lado.</p>
   </div></div>`;
   const c = $("#conexion", el);
   if (modoConexion === "token") {
@@ -392,7 +641,7 @@ function paginaBienvenida(el) {
       <div class="campo"><label for="c-id">Número de tienda</label><input class="input" id="c-id" inputmode="numeric" placeholder="Por ejemplo: 1234567" autocomplete="off"></div>
       <div class="campo"><label for="c-token">Token</label><input class="input mono" id="c-token" placeholder="Un texto largo de letras y números" autocomplete="off" spellcheck="false"></div>
       <div><button class="btn primario grande" id="c-ok">${ico("enlace")} Conectar</button></div>
-      <p class="tenue" style="font-size:13px;margin:4px 0 0">¿No tenés estos datos? Pediselos a quien te dio la app.
+      <p class="tenue" style="font-size:.82rem;margin:4px 0 0">¿No tenés estos datos? Pediselos a quien te dio la app.
         <a href="#" id="c-avanzada" style="margin-left:6px">Conexión avanzada</a></p></div>`;
     const id = $("#c-id", c), token = $("#c-token", c), ok = $("#c-ok", c);
     for (const campo of [id, token]) {
@@ -472,50 +721,52 @@ function saludo() {
   return h < 13 ? "Buen día" : h < 20 ? "Buenas tardes" : "Buenas noches";
 }
 
+/* Inicio (como el de la Herramienta): arriba el buscador, después los números de la tienda y lo
+   que hay que revisar en dos grupos (Urgente en rojo, Para revisar sin color), y accesos directos. */
 async function paginaInicio(el, recargar = false) {
-  el.innerHTML = `<div class="pagina">${cargando("Leyendo tu tienda… (la primera vez tarda unos segundos)")}</div>`;
+  el.innerHTML = `<div class="pagina inicio">${cabecera(`${saludo()}`, "", "", "Leyendo tu tienda…")}${cargando("Leyendo tu tienda… (la primera vez tarda unos segundos)", 4)}</div>`;
   let d;
   try { d = await api("GET", "/api/inicio" + (recargar ? "?recargar=1" : "")); } catch (e) { return errorPagina(el, e); }
   if (recargar) E.paquete = null;
   const t = E.estado.tienda || {};
   const revisar = [
-    { k: "sin_precio", n: d.sin_precio, t: "Sin precio", s: "Alguna variante no tiene precio: no se puede comprar.", ic: "etiqueta", tono: "peligro" },
-    { k: "sin_fotos", n: d.sin_fotos, t: "Sin fotos", s: "Los productos sin foto casi no se venden.", ic: "imagen", tono: "alerta" },
-    { k: "sin_stock", n: d.sin_stock, t: "Sin stock", s: "Tienen alguna variante agotada.", ic: "caja", tono: "alerta" },
-    { k: "sin_categoria", n: d.sin_categoria, t: "Sin categoría", s: "No aparecen al navegar la tienda por categorías.", ic: "carpeta", tono: "alerta" },
-    { k: "sin_descripcion", n: d.sin_descripcion, t: "Sin descripción", s: "Una buena descripción ayuda a vender y a aparecer en Google.", ic: "archivo", tono: "" },
+    { k: "sin_precio", n: d.sin_precio, t: "sin precio", s: "Alguna variante no tiene precio: no se puede comprar.", urgente: true },
+    { k: "sin_stock", n: d.sin_stock, t: "sin stock", s: "Tienen alguna variante agotada." },
+    { k: "sin_fotos", n: d.sin_fotos, t: "sin fotos", s: "Los productos sin foto casi no se venden." },
+    { k: "sin_categoria", n: d.sin_categoria, t: "sin categoría", s: "No aparecen al navegar la tienda por categorías." },
+    { k: "sin_descripcion", n: d.sin_descripcion, t: "sin descripción", s: "Una buena descripción ayuda a vender y a aparecer en Google." },
   ].filter((x) => x.n > 0);
-  const tonos = { peligro: "background:var(--peligro-suave);color:var(--peligro)", alerta: "background:var(--alerta-suave);color:var(--alerta)", "": "background:var(--hundido);color:var(--texto-2)" };
+  const grupo = (titulo, xs, urgente) => xs.length ? `<div class="grupo"><h2 class="grupo-tit${urgente ? " urgente" : ""}">${titulo}</h2><ul>${xs.map((x) =>
+    `<li><button type="button" class="item${urgente ? " urgente" : ""}" data-filtro="${x.k}"><span class="item-num">${entero(x.n)}</span>
+      <span class="item-tit">${x.n === 1 ? "Producto" : "Productos"} ${x.t}</span><span class="item-sub">${x.s}</span><span class="item-ir" aria-hidden="true">›</span></button></li>`).join("")}</ul></div>` : "";
   const ultimo = d.ultimos_respaldos[0];
   const accion = (ruta, icono, titulo, texto) => `<a class="tarjeta accion-rapida" href="#/${ruta}"><div class="ic">${ico(icono)}</div><div><h3>${titulo}</h3><p>${texto}</p></div></a>`;
-  el.innerHTML = `<div class="pagina">
-    ${cabecera(`${saludo()} 👋`, `Así está <strong>${esc(t.nombre || "tu tienda")}</strong>. Datos leídos a las ${esc(d.actualizado)}.`,
-      `<button class="btn" data-recargar>${ico("recargar")} Actualizar</button>${t.url ? `<button class="btn" data-web="${esc(t.url)}">${ico("externo")} Ver mi tienda</button>` : ""}`)}
-    <div class="grilla-4" style="margin-bottom:20px">
-      <div class="tarjeta stat"><div class="etq">${ico("caja")} Productos</div><div class="valor">${entero(d.total)}</div><div class="sub">${plural(d.variantes, "variante", "variantes")}</div></div>
-      <div class="tarjeta stat"><div class="etq">${ico("ojo")} Publicados</div><div class="valor">${entero(d.publicados)}</div><div class="sub">se ven en la tienda</div></div>
-      <div class="tarjeta stat"><div class="etq">${ico("ojoNo")} Ocultos</div><div class="valor">${entero(d.ocultos)}</div><div class="sub">no se ven en la tienda</div></div>
-      <div class="tarjeta stat"><div class="etq">${ico("estrella")} Marcas</div><div class="valor">${entero(d.marcas)}</div><div class="sub">distintas</div></div>
+  const cifra = (icono, rotulo, valor, sub) => `<div class="tarjeta stat"><div class="etq">${ico(icono)} ${rotulo}</div><div class="valor">${entero(valor)}</div><div class="sub">${sub}</div></div>`;
+  el.innerHTML = `<div class="pagina inicio">
+    ${cabecera(saludo(), "", t.url ? `<button class="btn chico" data-web="${esc(t.url)}">${ico("externo")} Ver mi tienda</button>` : "",
+      `${esc(t.nombre || "Tu tienda")} · datos de las ${esc(d.actualizado)} h <button type="button" class="boton-texto" data-recargar>Actualizar</button>`)}
+    <button type="button" class="atajo" data-paleta>${ico("buscar")}<span>Buscar producto, marca o SKU…</span><kbd>Ctrl K</kbd></button>
+    <div class="grilla-4" style="margin:16px 0 20px">
+      ${cifra("caja", "Productos", d.total, plural(d.variantes, "variante", "variantes"))}
+      ${cifra("ojo", "Publicados", d.publicados, "se ven en la tienda")}
+      ${cifra("ojoNo", "Ocultos", d.ocultos, "no se ven en la tienda")}
+      ${cifra("estrella", "Marcas", d.marcas, "distintas")}
     </div>
-    <div class="grilla-2" style="grid-template-columns:1.15fr 1fr;align-items:start">
-      <div class="tarjeta">
-        <div class="cab"><h2>Para revisar</h2><span class="espacio"></span><span class="tenue" style="font-size:13px">Tocá para ver cuáles son</span></div>
-        ${revisar.length ? revisar.map((x) => `<div class="revisar" data-filtro="${x.k}">
-            <div class="ic" style="${tonos[x.tono]}">${ico(x.ic)}</div>
-            <div style="flex:1;min-width:0"><div><span class="cant">${entero(x.n)}</span> <strong>${x.t.toLowerCase()}</strong></div><div class="tenue" style="font-size:13px">${x.s}</div></div>
-            ${ico("derecha", "tenue")}</div>`).join("")
-          : `<div class="vacio"><div class="ic" style="background:var(--exito-suave);color:var(--exito)">${ico("check")}</div><h3>Todo en orden</h3><p>Todos tus productos tienen precio, fotos, stock y categoría.</p></div>`}
-      </div>
-      <div class="pila">
-        ${accion("precios", "etiqueta", "Actualizar precios", "Desde la lista de tu proveedor (Excel o PDF).")}
-        ${accion("excel", "planilla", "Edición con Excel", "Exportá, editá en Excel y volvé a subir.")}
-        ${accion("nuevo", "mas", "Nuevo producto", "Con variantes, precios y fotos.")}
-        <div class="tarjeta" style="padding:14px 18px"><div class="fila">${ico("escudo", "tenue")}
-          <div style="flex:1;font-size:13px">${ultimo ? `Última copia de seguridad: <strong>${esc(fechaLinda(ultimo.fecha))}</strong><br><span class="tenue">${esc(ultimo.motivo)}</span>` : "Todavía no hiciste ninguna copia de seguridad."}</div>
-          <a class="btn chico" href="#/respaldos">${ultimo ? "Ver" : "Hacer una"}</a></div></div>
-      </div>
-    </div></div>`;
+    <section class="tarjeta atender" aria-label="Para revisar">
+      ${revisar.length ? grupo("Urgente", revisar.filter((x) => x.urgente), true) + grupo("Para revisar", revisar.filter((x) => !x.urgente), false)
+        : `<p class="al-dia"><b>✓</b> Todo en orden: todos tus productos tienen precio, fotos, stock y categoría.</p>`}
+    </section>
+    <h2 class="seccion-tit">Accesos directos</h2>
+    <div class="grilla-3">
+      ${accion("precios", "etiqueta", "Actualizar precios", "Desde la lista de tu proveedor (Excel o PDF).")}
+      ${accion("excel", "planilla", "Edición con Excel", "Exportá, editá en Excel y volvé a subir.")}
+      ${accion("nuevo", "mas", "Nuevo producto", "Con variantes, precios y fotos.")}
+    </div>
+    <p class="datos" style="margin-top:22px;white-space:normal">${ico("escudo")}<span>${ultimo ? `Última copia de seguridad: ${esc(fechaLinda(ultimo.fecha))} · ${esc(ultimo.motivo)}` : "Todavía no hiciste ninguna copia de seguridad."}
+      <a class="boton-texto" href="#/respaldos" style="margin-left:6px">${ultimo ? "Ver copias" : "Hacer una"}</a></span></p>
+  </div>`;
   $("[data-recargar]", el).onclick = () => paginaInicio(el, true);
+  $("[data-paleta]", el).onclick = () => paleta();
   $$("[data-web]", el).forEach((b) => b.onclick = () => abrirWeb(b.dataset.web));
   $$("[data-filtro]", el).forEach((r) => r.onclick = () => { PF.filtro = r.dataset.filtro; PF.pagina = 0; location.hash = "#/productos"; });
 }
@@ -589,9 +840,10 @@ async function paginaProductos(el) {
   el.innerHTML = `<div class="pagina">${cabecera("Productos", "")}${cargando("Leyendo los productos de tu tienda…")}</div>`;
   try { await paquete(); } catch (e) { return errorPagina(el, e); }
   const pq = E.paquete;
-  el.innerHTML = `<div class="pagina ancha" style="max-width:1500px">
-    ${cabecera("Productos", `Todos los productos de tu tienda. Tocá uno para editar sus precios, stock y datos. Tildá varios para cambiarlos juntos. <span class="tenue">Actualizado a las ${esc(pq.actualizado)}.</span>`,
-      `<button class="btn" data-recargar title="Volver a leer la tienda">${ico("recargar")} Actualizar</button><a class="btn primario" href="#/nuevo">${ico("mas")} Nuevo producto</a>`)}
+  el.innerHTML = `<div class="pagina ancha">
+    ${cabecera("Productos", "Todos los productos de tu tienda. Tocá uno para editar sus precios, stock y datos. Tildá varios para cambiarlos juntos (publicar, ocultar, ajustar precio, stock infinito o borrar).",
+      `<a class="btn primario" href="#/nuevo">${ico("mas")} Nuevo producto</a>`,
+      `Datos de las ${esc(pq.actualizado)} h <button type="button" class="boton-texto" data-recargar title="Volver a leer la tienda">Actualizar</button>`)}
     <div class="tarjeta">
       <div class="barra-herr">
         <div class="input-icono" style="width:300px">${ico("buscar")}<input class="input" id="p-buscar" placeholder="Buscar por nombre, marca o SKU" value="${esc(PF.texto)}"></div>
@@ -652,7 +904,7 @@ function dibujarProductos() {
       if (PF.orden === h.dataset.orden) PF.asc = !PF.asc; else { PF.orden = h.dataset.orden; PF.asc = true; }
       dibujarProductos();
     });
-    $$("[data-pag]", c).forEach((b) => b.onclick = () => { PF.pagina += +b.dataset.pag; dibujarProductos(); $("#principal").scrollTop = 0; });
+    $$("[data-pag]", c).forEach((b) => b.onclick = () => { PF.pagina += +b.dataset.pag; dibujarProductos(); window.scrollTo(0, 0); });
     $("#p-todos", c).onchange = (e) => { lista.forEach((p) => (e.target.checked ? PF.sel.add(p.id) : PF.sel.delete(p.id))); dibujarProductos(); };
     $$("tbody tr", c).forEach((tr) => tr.onclick = (e) => {
       const id = +tr.dataset.id;
@@ -763,7 +1015,7 @@ function abrirDetalle(p) {
   cajon.innerHTML = `
     <div class="cab">${p.foto ? `<img class="miniatura" style="width:52px;height:52px" src="${esc(p.foto)}" alt="">` : `<div class="miniatura vacia" style="width:52px;height:52px">${ico("imagen")}</div>`}
       <div style="flex:1;min-width:0"><h2 style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.nombre)}</h2>
-        <div class="tenue" style="font-size:13px">${plural(p.fotos, "foto", "fotos")} · ${plural(p.variantes.length, "variante", "variantes")}${p.desplegables.length ? ` (${esc(p.desplegables.join(" / "))})` : ""}</div></div>
+        <div class="tenue" style="font-size:.82rem">${plural(p.fotos, "foto", "fotos")} · ${plural(p.variantes.length, "variante", "variantes")}${p.desplegables.length ? ` (${esc(p.desplegables.join(" / "))})` : ""}</div></div>
       <button class="btn icono fantasma" data-cerrar title="Cerrar (Esc)">${ico("x")}</button></div>
     <div class="cuerpo">
       <div class="grilla-2" style="grid-template-columns:2fr 1fr">
@@ -772,7 +1024,7 @@ function abrirDetalle(p) {
           <datalist id="d-marcas">${pq.marcas.map((m) => `<option value="${esc(m)}">`).join("")}</datalist></div>
       </div>
       <label class="interruptor"><input type="checkbox" id="d-pub" ${p.publicado ? "checked" : ""}><span><strong>Publicado</strong> <span class="tenue">— si está apagado, el producto no se ve en la tienda</span></span></label>
-      <div class="texto-2" style="font-size:13px">${ico("carpeta", "tenue")} ${p.categorias.length ? esc(p.categorias.join(" · ")) : '<span class="insignia alerta">Sin categoría</span>'}</div>
+      <div class="texto-2" style="font-size:.82rem">${ico("carpeta", "tenue")} ${p.categorias.length ? esc(p.categorias.join(" · ")) : '<span class="insignia alerta">Sin categoría</span>'}</div>
       <div>
         <div class="fila" style="margin-bottom:8px"><h3>Variantes</h3><span class="espacio"></span>
           ${p.variantes.length > 1 ? `<button class="btn chico" data-todas="precio">${ico("etiqueta")} Mismo precio a todas</button>` : ""}
@@ -785,12 +1037,12 @@ function abrirDetalle(p) {
             <td style="width:120px"><input class="input chico num" data-c="promocional" value="${v.promocional ? esc(plata(v.promocional).replace("$ ", "")) : ""}" placeholder="—"></td>
             <td style="width:84px"><input class="input chico num" data-c="stock" value="${v.stock === null ? "" : v.stock}" placeholder="∞"></td>
             <td style="width:170px"><input class="input chico" data-c="sku" value="${esc(v.sku)}"></td></tr>`).join("")}</tbody></table></div>
-        <p class="tenue" style="font-size:12.5px;margin-top:8px">Stock vacío = infinito (nunca se agota). Promoción vacía = sin precio promocional.</p>
+        <p class="tenue" style="font-size:.78rem;margin-top:8px">Stock vacío = infinito (nunca se agota). Promoción vacía = sin precio promocional.</p>
       </div>
     </div>
     <div class="pie">
       ${p.url ? `<button class="btn" data-ver>${ico("externo")} Ver en la tienda</button>` : ""}
-      <span class="espacio"></span><span class="tenue" data-cuenta style="font-size:13px"></span>
+      <span class="espacio"></span><span class="tenue" data-cuenta style="font-size:.82rem"></span>
       <button class="btn" data-cerrar>Cancelar</button>
       <button class="btn primario" data-guardar disabled>${ico("check")} Guardar cambios</button></div>`;
   $("#capa-modal").append(cortina, cajon);
@@ -912,11 +1164,11 @@ async function paginaNuevo(el) {
           <div class="campo"><label for="n-desc">Descripción</label><textarea class="input" id="n-desc" rows="6" placeholder="Contá qué es, medidas, materiales, para qué sirve…">${esc(NP.descripcion)}</textarea>
             <span class="ayuda">Separá los párrafos con una línea en blanco.</span></div>
         </div></div>
-        <div class="tarjeta"><div class="cab"><h2>Fotos</h2><span class="espacio"></span><span class="tenue" style="font-size:13px">Arrastrá para ordenar</span></div>
+        <div class="tarjeta"><div class="cab"><h2>Fotos</h2><span class="espacio"></span><span class="tenue" style="font-size:.82rem">Arrastrá para ordenar</span></div>
           <div class="cuerpo pila"><div class="fotos-carga" id="n-fotos"></div>
-            <p class="tenue" style="font-size:12.5px">${ico("info")} La primera es la principal: se sube cuadrada (1280×1280) para que la grilla de tu tienda quede pareja. Las demás van tal cual.</p></div></div>
+            <p class="tenue" style="font-size:.78rem">${ico("info")} La primera es la principal: se sube cuadrada (1280×1280) para que la grilla de tu tienda quede pareja. Las demás van tal cual.</p></div></div>
         <div class="tarjeta"><div class="cab"><h2>Variantes</h2></div><div class="cuerpo pila">
-          <p class="texto-2" style="font-size:13.5px">¿Se vende en distintos colores, tamaños o modelos? Agregá hasta 3 desplegables y se arman todas las combinaciones. Si es un producto único, dejalo vacío.</p>
+          <p class="texto-2" style="font-size:.84rem">¿Se vende en distintos colores, tamaños o modelos? Agregá hasta 3 desplegables y se arman todas las combinaciones. Si es un producto único, dejalo vacío.</p>
           <div id="n-desp" class="pila chica"></div>
           <div class="grilla-3" style="align-items:end">
             <div class="campo"><label for="n-precio">Precio</label><div class="prefijo"><span>$</span><input class="input" id="n-precio" inputmode="decimal" value="${esc(NP.precioBase)}"></div></div>
@@ -929,7 +1181,7 @@ async function paginaNuevo(el) {
       <div class="pila" style="gap:16px;position:sticky;top:20px">
         <div class="tarjeta"><div class="cuerpo pila">
           <label class="interruptor"><input type="checkbox" id="n-pub" ${NP.publicado ? "checked" : ""}><span><strong>Publicarlo ya</strong></span></label>
-          <p class="tenue" style="font-size:13px;margin-top:-4px">Si lo dejás apagado se crea oculto: lo revisás en la tienda y lo publicás cuando quieras.</p>
+          <p class="tenue" style="font-size:.82rem;margin-top:-4px">Si lo dejás apagado se crea oculto: lo revisás en la tienda y lo publicás cuando quieras.</p>
         </div></div>
         <div class="tarjeta"><div class="cab"><h2>Organización</h2></div><div class="cuerpo pila">
           <div class="campo"><label for="n-marca">Marca</label><input class="input" id="n-marca" list="n-marcas" value="${esc(NP.marca)}">
@@ -1048,7 +1300,7 @@ function dibujarVariantesNuevo() {
   const combos = combinaciones();
   const c = $("#n-vars");
   if (combos.length === 1 && !combos[0].length) {
-    c.innerHTML = `<p class="tenue" style="font-size:13px">Producto único: se crea con una sola variante con el precio y stock de arriba.</p>`;
+    c.innerHTML = `<p class="tenue" style="font-size:.82rem">Producto único: se crea con una sola variante con el precio y stock de arriba.</p>`;
     return;
   }
   if (combos.length > 1000) {
@@ -1061,7 +1313,7 @@ function dibujarVariantesNuevo() {
       <td style="width:130px"><input class="input chico num" data-c="precio" value="${esc(f.precio)}" placeholder="—"></td>
       <td style="width:90px"><input class="input chico num" data-c="stock" value="${esc(f.stock)}" placeholder="∞"></td>
       <td style="width:170px"><input class="input chico" data-c="sku" value="${esc(f.sku)}"></td></tr>`; }).join("")}</tbody></table></div>
-    <p class="tenue" style="font-size:12.5px;margin-top:6px">${plural(combos.length, "variante", "variantes")}. Stock vacío = infinito.</p>`;
+    <p class="tenue" style="font-size:.78rem;margin-top:6px">${plural(combos.length, "variante", "variantes")}. Stock vacío = infinito.</p>`;
   $$("tr[data-k] input", c).forEach((i) => i.oninput = () => { NP.filas[i.closest("tr").dataset.k][i.dataset.c] = i.value; });
 }
 
@@ -1198,7 +1450,7 @@ async function paginaPrecios(el) {
         `<option value="${j}" ${sel === j ? "selected" : ""}>${letra(j)}${enc[j] ? ` · ${esc(String(enc[j]).slice(0, 28))}` : ""}</option>`).join("");
     };
     cuerpo(`<div class="tarjeta"><div class="cuerpo pila" style="gap:18px">
-      <div class="fila tenue" style="font-size:13px">${ico("archivo")} <strong class="texto-2">${esc(L.nombre)}</strong></div>
+      <div class="fila tenue" style="font-size:.82rem">${ico("archivo")} <strong class="texto-2">${esc(L.nombre)}</strong></div>
       <div class="grilla-2">
         <label class="opcion-modo ${PR.modo === "columnas" ? "activo" : ""}" ${L.hojas.length ? "" : 'style="opacity:.5;pointer-events:none"'}>
           <input type="radio" name="modo" value="columnas" class="check" ${PR.modo === "columnas" ? "checked" : ""}>
@@ -1227,7 +1479,7 @@ async function paginaPrecios(el) {
         </div>
         <div class="tarjeta tabla-caja" style="max-height:340px"><table class="tabla compacta muestra-tabla"><thead><tr><th>#</th>${Array.from({ length: Math.max(...hoja.filas.map((f) => f.length)) }, (_, j) => `<th class="${j === PR.cCod ? "col-codigo" : j === PR.cPre ? "col-precio" : ""}">${letra(j)}</th>`).join("")}</tr></thead>
           <tbody>${hoja.filas.map((f, i) => `<tr class="${i === PR.enc ? "enc" : PR.enc !== null && i < PR.enc ? "antes-enc" : ""}"><td class="tenue">${i + 1}</td>${f.map((x, j) => `<td class="${j === PR.cCod ? "col-codigo" : j === PR.cPre ? "col-precio" : ""}" title="${esc(x)}">${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-        <p class="tenue" style="font-size:12.5px;margin-top:-8px">Se muestran las primeras ${hoja.filas.length} filas de ${entero(hoja.total)}. La columna del código está en azul y la del precio en verde.</p>`
+        <p class="tenue" style="font-size:.78rem;margin-top:-8px">Se muestran las primeras ${hoja.filas.length} filas de ${entero(hoja.total)}. La columna del código está en azul y la del precio en verde.</p>`
       : `<div class="aviso-caja">${ico("info")}<div>El documento tiene <strong>${entero(L.lineas)} líneas de texto</strong> y encontré <strong>${entero(L.precios_en_texto)} con precios</strong>.
           La app va a buscar cada código de tu tienda en el texto y tomar el primer precio que aparece al lado (o en las líneas de abajo). En la revisión vas a ver la línea exacta de donde salió cada precio.</div></div>`}
       <div class="grilla-2">
@@ -1361,12 +1613,12 @@ async function paginaPrecios(el) {
   const elegidos = V.cambios.filter((c) => PR.elegidos.has(c.clave) && c.estado !== "igual");
   let tabla;
   if (PR.filtro === "sin") {
-    tabla = V.sin_coincidencia.length ? `<p class="texto-2" style="padding:14px 16px 0;font-size:13px">Estos códigos están en la lista pero no hay ningún producto con ese ${PR.por === "sku" ? "SKU" : "nombre"} ${PR.marca ? `de la marca ${esc(PR.marca)} ` : ""}en tu tienda. Si el producto existe, revisá que su SKU coincida con el código de la lista.</p>
+    tabla = V.sin_coincidencia.length ? `<p class="texto-2" style="padding:14px 16px 0;font-size:.82rem">Estos códigos están en la lista pero no hay ningún producto con ese ${PR.por === "sku" ? "SKU" : "nombre"} ${PR.marca ? `de la marca ${esc(PR.marca)} ` : ""}en tu tienda. Si el producto existe, revisá que su SKU coincida con el código de la lista.</p>
       <div class="tabla-caja" style="max-height:520px"><table class="tabla compacta"><thead><tr><th>Código</th><th class="num">Precio de lista</th><th>Renglón de la lista</th></tr></thead>
-      <tbody>${V.sin_coincidencia.map((s) => `<tr><td class="mono">${esc(s.codigo)}</td><td class="num">${plata(s.precio_lista)}</td><td class="tenue" style="font-size:12.5px">${esc(s.origen)}</td></tr>`).join("")}</tbody></table></div>`
+      <tbody>${V.sin_coincidencia.map((s) => `<tr><td class="mono">${esc(s.codigo)}</td><td class="num">${plata(s.precio_lista)}</td><td class="tenue" style="font-size:.78rem">${esc(s.origen)}</td></tr>`).join("")}</tbody></table></div>`
       : `<div class="vacio"><h3>Nada por acá</h3><p>Todos los códigos de la lista se encontraron en tu tienda.</p></div>`;
   } else if (PR.filtro === "faltan") {
-    tabla = V.faltan_en_lista.length ? `<p class="texto-2" style="padding:14px 16px 0;font-size:13px">Estos productos de tu tienda${PR.marca ? ` (marca ${esc(PR.marca)})` : ""} no aparecen en la lista. No se tocan.</p>
+    tabla = V.faltan_en_lista.length ? `<p class="texto-2" style="padding:14px 16px 0;font-size:.82rem">Estos productos de tu tienda${PR.marca ? ` (marca ${esc(PR.marca)})` : ""} no aparecen en la lista. No se tocan.</p>
       <div class="tabla-caja" style="max-height:520px"><table class="tabla compacta"><thead><tr><th>Producto</th><th>Variante</th><th>SKU</th></tr></thead>
       <tbody>${V.faltan_en_lista.map((s) => `<tr><td>${esc(s.producto)}</td><td>${esc(s.variante)}</td><td class="mono">${esc(s.sku) || '<span class="tenue">sin SKU</span>'}</td></tr>`).join("")}</tbody></table></div>`
       : `<div class="vacio"><h3>Nada por acá</h3><p>Todos tus productos aparecen en la lista.</p></div>`;
@@ -1379,7 +1631,7 @@ async function paginaPrecios(el) {
         <th>Producto</th><th>Código en la lista</th><th class="num">Lista</th><th class="num">Precio actual</th><th class="num">Precio nuevo</th><th class="num">Cambio</th></tr></thead>
       <tbody>${visibles.slice(0, 800).map((c) => `<tr class="${PR.elegidos.has(c.clave) || c.estado === "igual" ? "" : "apagada"}" title="Renglón de la lista: ${esc(c.origen)}">
         <td>${c.estado !== "igual" ? `<input type="checkbox" class="check" data-k="${esc(c.clave)}" ${PR.elegidos.has(c.clave) ? "checked" : ""}>` : ""}</td>
-        <td><div style="font-weight:560">${esc(c.producto)}</div><div class="tenue" style="font-size:12.5px">${esc(c.variante)}${c.sku ? ` · <span class="mono">${esc(c.sku)}</span>` : ""}</div>
+        <td><div style="font-weight:560">${esc(c.producto)}</div><div class="tenue" style="font-size:.78rem">${esc(c.variante)}${c.sku ? ` · <span class="mono">${esc(c.sku)}</span>` : ""}</div>
           ${c.avisos.map((a) => `<div class="insignia alerta" style="margin-top:4px;white-space:normal;height:auto;padding:2px 8px">${ico("alerta")} ${esc(a)}</div>`).join("")}</td>
         <td class="mono">${esc(c.codigo)}</td>
         <td class="num tenue">${plata(c.precio_lista)}</td>
@@ -1388,7 +1640,7 @@ async function paginaPrecios(el) {
         <td class="num">${c.dif_pct === null ? '<span class="insignia primario">nuevo</span>' : c.estado === "igual" ? '<span class="tenue">=</span>'
           : `<span class="${c.estado}">${ico(c.estado === "sube" ? "sube" : "baja")} ${Math.abs(c.dif_pct) < 0.1
             ? (c.estado === "sube" ? "+" : "−") + plata(Math.abs(c.precio_nuevo - c.precio_actual)) : porc(c.dif_pct)}</span>`}</td></tr>`).join("")}</tbody></table></div>
-      ${visibles.length > 800 ? `<p class="tenue" style="padding:10px 16px;font-size:13px">Se muestran 800 de ${entero(visibles.length)}. Los demás también se aplican si están elegidos.</p>` : ""}`;
+      ${visibles.length > 800 ? `<p class="tenue" style="padding:10px 16px;font-size:.82rem">Se muestran 800 de ${entero(visibles.length)}. Los demás también se aplican si están elegidos.</p>` : ""}`;
   }
   cuerpo(`<div class="grilla-4" style="grid-template-columns:repeat(5,1fr);margin-bottom:16px">
       <div class="tarjeta stat"><div class="etq">Encontrados</div><div class="valor">${entero(R.encontrados)}</div><div class="sub">de ${entero(R.leidos)} códigos leídos</div></div>
@@ -1524,7 +1776,7 @@ async function paginaMarca(el) {
         ${A.opciones.map((o) => `<option value="${esc(o.clave)}" ${o.clave === MK.clave ? "selected" : ""}>${esc(o.titulo)}</option>`).join("")}</select>
         <span class="ayuda">${d && d.puede_cargar ? "Cambiala solo si me equivoqué." : "Si sabés que es una de estas, elegila."}</span></div>`;
     cuerpo(`<div class="tarjeta"><div class="cuerpo pila" style="gap:18px">
-      <div class="fila tenue" style="font-size:13px">${ico("archivo")} <strong class="texto-2">${esc(A.nombre)}</strong></div>
+      <div class="fila tenue" style="font-size:.82rem">${ico("archivo")} <strong class="texto-2">${esc(A.nombre)}</strong></div>
       ${cabeza}
       ${MK.clave ? `
       <div class="grilla-3">
@@ -1601,11 +1853,11 @@ async function paginaMarca(el) {
       <td><input type="checkbox" class="check" data-sel="${esc(p.nombre)}" ${elegida(p) ? "checked" : ""}></td>
       <td><div class="celda-prod">${p.miniaturas.length ? `<img class="miniatura" src="${esc(p.miniaturas[0])}" alt="" loading="lazy">` : `<div class="miniatura vacia">${ico("imagen")}</div>`}
         <div style="min-width:0;flex:1"><input class="input" style="font-weight:560" data-nombre="${esc(p.nombre)}" value="${esc(p.nombre)}">
-          <div class="tenue" style="font-size:12.5px;margin-top:3px">${plural(vs.length, "variante", "variantes")}${p.atributos.length ? ` · ${esc(p.atributos.join(" y "))}` : ""} · ${plural(p.fotos.length, "foto", "fotos")}
+          <div class="tenue" style="font-size:.78rem;margin-top:3px">${plural(vs.length, "variante", "variantes")}${p.atributos.length ? ` · ${esc(p.atributos.join(" y "))}` : ""} · ${plural(p.fotos.length, "foto", "fotos")}
             · <a href="#" data-abrir="${esc(p.nombre)}">${abierta ? "ocultar" : "ver variantes"}</a></div>
           ${p.motivo ? `<div class="insignia alerta" style="margin-top:4px;white-space:normal;height:auto;padding:2px 8px">${ico("alerta")} ${esc(p.motivo)}</div>` : ""}</div></div>
         ${abierta ? `<table class="tabla compacta" style="margin-top:8px"><thead><tr><th>Código</th>${p.atributos.map((a) => `<th>${esc(a)}</th>`).join("")}<th class="num">Lista</th><th class="num">Precio</th><th>Publicación</th></tr></thead><tbody>
-          ${vs.map((v, i) => `<tr><td class="mono">${esc(v.codigo)}${i === 0 && vs.length > 1 ? ' <span class="insignia exito" title="La más barata: su precio y su foto van en la tarjeta">primera</span>' : ""}<div class="tenue" style="font-size:12px;max-width:340px;white-space:normal">${esc(v.detalle || "")}</div></td>
+          ${vs.map((v, i) => `<tr><td class="mono">${esc(v.codigo)}${i === 0 && vs.length > 1 ? ' <span class="insignia exito" title="La más barata: su precio y su foto van en la tarjeta">primera</span>' : ""}<div class="tenue" style="font-size:.75rem;max-width:340px;white-space:normal">${esc(v.detalle || "")}</div></td>
             ${v.valores.map((x) => `<td>${esc(x)}</td>`).join("")}<td class="num tenue">${plata(v.precio_lista)}</td><td class="num"><strong>${plata(v.precio)}</strong></td>
             <td><select class="input" data-mover="${esc(v.codigo)}">${nombres.map((n) => `<option ${n === p.nombre ? "selected" : ""}>${esc(n)}</option>`).join("")}<option value="__nueva">Otra publicación nueva…</option></select></td></tr>`).join("")}
           </tbody></table>` : ""}</td>
@@ -1711,7 +1963,7 @@ async function paginaDolar(el) {
   const panel = `<div class="tarjeta" style="margin-bottom:16px"><div class="cuerpo">
       <div class="grilla-3" style="align-items:end">
         <div class="campo"><label>Dólar con el que están calculados</label>
-          <div style="font-size:26px;font-weight:650">${fmtDolar(S.cotizacion)}</div>
+          <div style="font:700 1.6rem var(--mono);letter-spacing:-.04em">${fmtDolar(S.cotizacion)}</div>
           <span class="ayuda">${S.actualizado ? `Desde el ${esc(fechaLinda(S.actualizado))}` : ""}</span></div>
         <div class="campo"><label for="dl-valor">Dólar nuevo</label>
           <div class="prefijo"><span>$</span><input class="input" id="dl-valor" inputmode="decimal" placeholder="Ej: 1450" value="${esc(DL.valor)}"></div>
@@ -1729,13 +1981,13 @@ async function paginaDolar(el) {
     const filtros = [["cambios", "Con cambio", V.cambios.filter((c) => c.estado !== "igual").length], ["sube", "Suben", V.resumen.suben], ["baja", "Bajan", V.resumen.bajan], ["igual", "Sin cambio", V.resumen.iguales]];
     tabla = `<div class="tarjeta">
       <div class="barra-herr"><div class="chips">${filtros.map(([k, t, n]) => `<button class="chip ${DL.filtro === k ? "activo" : ""}" data-f="${k}">${t} <span class="cuenta">${entero(n)}</span></button>`).join("")}</div>
-        <span class="espacio"></span><span class="tenue" style="font-size:13px">Dólar ${fmtDolar(V.anterior)} ${ico("flecha", "tenue")} <strong class="texto-2">${fmtDolar(V.cotizacion)}</strong></span></div>
+        <span class="espacio"></span><span class="tenue" style="font-size:.82rem">Dólar ${fmtDolar(V.anterior)} ${ico("flecha", "tenue")} <strong class="texto-2">${fmtDolar(V.cotizacion)}</strong></span></div>
       ${vis.length ? `<div class="tabla-caja" style="max-height:560px"><table class="tabla compacta">
         <thead><tr><th style="width:34px">${DL.filtro !== "igual" ? `<input type="checkbox" class="check" id="dl-todos" ${todos ? "checked" : ""}>` : ""}</th>
           <th>Producto</th><th>Marca</th><th class="num">USD</th><th class="num">Precio actual</th><th class="num">Precio nuevo</th><th class="num">Cambio</th></tr></thead>
         <tbody>${vis.slice(0, 1000).map((c) => `<tr class="${DL.elegidos.has(c.clave) || c.estado === "igual" ? "" : "apagada"}">
           <td>${c.estado !== "igual" ? `<input type="checkbox" class="check" data-k="${esc(c.clave)}" ${DL.elegidos.has(c.clave) ? "checked" : ""}>` : ""}</td>
-          <td><div style="font-weight:560">${esc(c.producto)}</div><div class="tenue" style="font-size:12.5px">${esc(c.variante)}${c.sku ? ` · <span class="mono">${esc(c.sku)}</span>` : ""}</div></td>
+          <td><div style="font-weight:560">${esc(c.producto)}</div><div class="tenue" style="font-size:.78rem">${esc(c.variante)}${c.sku ? ` · <span class="mono">${esc(c.sku)}</span>` : ""}</div></td>
           <td class="tenue">${esc(c.marca)}</td>
           <td class="num tenue">USD ${Number(c.usd).toLocaleString(AR)}</td>
           <td class="num">${c.precio_actual ? plata(c.precio_actual) : '<span class="tenue">sin precio</span>'}</td>
@@ -1807,7 +2059,7 @@ async function paginaExcel(el) {
     const vis = C.cambios.map((c, i) => [c, i]).filter(([c]) => !EX.campo || c.campo_texto === EX.campo);
     const todos = vis.every(([, i]) => EX.elegidos.has(i));
     revision = `<div class="tarjeta" style="margin-top:20px">
-      <div class="cab"><h2>Cambios encontrados en la planilla</h2><span class="espacio"></span><span class="tenue" style="font-size:13px">${plural(C.filas, "fila leída", "filas leídas")}</span></div>
+      <div class="cab"><h2>Cambios encontrados en la planilla</h2><span class="espacio"></span><span class="tenue" style="font-size:.82rem">${plural(C.filas, "fila leída", "filas leídas")}</span></div>
       ${C.errores.length ? `<div style="padding:16px 20px 0"><div class="aviso-caja alerta">${ico("alerta")}<div><strong>${plural(C.errores.length, "fila tiene", "filas tienen")} algo raro (no se aplican):</strong>
         <ul style="margin:6px 0 0;padding-left:18px">${C.errores.slice(0, 12).map((e) => `<li>Fila ${e.fila}: ${esc(e.mensaje)}</li>`).join("")}</ul>${C.errores.length > 12 ? `<div class="tenue">… y ${C.errores.length - 12} más.</div>` : ""}</div></div></div>` : ""}
       ${C.cambios.length ? `
@@ -1837,13 +2089,13 @@ async function paginaExcel(el) {
           ${E.paquete.marcas.map((m) => `<option ${m === EX.marca ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></div>
         <div><button class="btn primario" id="ex-exportar">${ico("bajar")} Exportar planilla</button></div>
         ${EX.exportado ? `<div class="aviso-caja exito">${ico("check")}<div style="min-width:0"><strong>Planilla lista</strong> · ${plural(EX.exportado.productos, "producto", "productos")}, ${plural(EX.exportado.variantes, "variante", "variantes")}
-          <div class="mono tenue" style="font-size:12px;word-break:break-all;margin:4px 0 8px">${esc(EX.exportado.ruta)}</div>
+          <div class="mono tenue" style="font-size:.75rem;word-break:break-all;margin:4px 0 8px">${esc(EX.exportado.ruta)}</div>
           <div class="fila"><button class="btn chico" data-abrir="archivo">${ico("externo")} Abrir en Excel</button><button class="btn chico" data-abrir="carpeta">${ico("carpeta")} Mostrar en la carpeta</button></div></div></div>` : ""}
       </div></div>
       <div class="tarjeta"><div class="cab"><span class="insignia primario">2</span><h2>Subir la planilla editada</h2></div><div class="cuerpo pila">
         <label class="soltar" id="ex-soltar" style="padding:30px 20px"><input type="file" accept=".xlsx,.xlsm" hidden>
-          <div class="ic" style="width:46px;height:46px">${ico("subir")}</div><h3>Arrastrá la planilla acá</h3><p class="tenue" style="font-size:13px">o hacé clic para buscarla (.xlsx)</p></label>
-        <p class="tenue" style="font-size:12.5px">${ico("info")} Nada cambia hasta que revises la lista y confirmes. Podés borrar filas que no quieras tocar.</p>
+          <div class="ic" style="width:46px;height:46px">${ico("subir")}</div><h3>Arrastrá la planilla acá</h3><p class="tenue" style="font-size:.82rem">o hacé clic para buscarla (.xlsx)</p></label>
+        <p class="tenue" style="font-size:.78rem">${ico("info")} Nada cambia hasta que revises la lista y confirmes. Podés borrar filas que no quieras tocar.</p>
       </div></div>
     </div>
     ${revision}</div>`;
@@ -1916,7 +2168,7 @@ async function paginaRespaldos(el) {
         <td class="ajustar"><button class="btn chico" data-abrir="${esc(r.carpeta)}">${ico("carpeta")} Abrir</button>
           <button class="btn chico icono fantasma" data-borrar="${esc(r.nombre)}" title="Borrar esta copia">${ico("basura")}</button></td></tr>`).join("")}</tbody></table></div>`
       : `<div class="vacio"><div class="ic">${ico("escudo")}</div><h3>Todavía no hay copias</h3><p>Hacé la primera: tarda menos de un minuto.</p></div>`}</div>
-    <p class="tenue" style="font-size:12.5px;margin-top:12px">Se guardan en <span class="mono">${esc(d.carpeta)}</span></p></div>`;
+    <p class="tenue" style="font-size:.78rem;margin-top:12px">Se guardan en <span class="mono">${esc(d.carpeta)}</span></p></div>`;
   $("[data-crear]", el).onclick = async () => {
     try {
       const { tarea } = await api("POST", "/api/respaldos");
@@ -1936,34 +2188,34 @@ async function paginaRespaldos(el) {
    ===================================================================== */
 function paginaConfig(el) {
   const t = E.estado.tienda || {};
-  const tema = guardado.leer("tema", "sistema");
   el.innerHTML = `<div class="pagina" style="max-width:860px">
     ${cabecera("Configuración", "")}
     <div class="pila" style="gap:16px">
       <div class="tarjeta"><div class="cab">${ico("tienda")}<h2>Tienda conectada</h2><span class="espacio"></span><span class="insignia exito"><span class="punto"></span>Conectada</span></div>
         <div class="cuerpo"><div class="grilla-2">
-          <div><div class="tenue" style="font-size:12.5px">Nombre</div><strong>${esc(t.nombre || "—")}</strong></div>
-          <div><div class="tenue" style="font-size:12.5px">Número de tienda</div><span class="mono">${esc(t.id)}</span></div>
-          <div><div class="tenue" style="font-size:12.5px">Dirección</div>${t.url ? `<a href="#" data-web="${esc(t.url)}">${esc(t.url)}</a>` : "—"}</div>
-          <div><div class="tenue" style="font-size:12.5px">Conectada</div>${esc(fechaLinda(t.conectada) || "—")}</div>
+          <div><div class="tenue" style="font-size:.78rem">Nombre</div><strong>${esc(t.nombre || "—")}</strong></div>
+          <div><div class="tenue" style="font-size:.78rem">Número de tienda</div><span class="mono">${esc(t.id)}</span></div>
+          <div><div class="tenue" style="font-size:.78rem">Dirección</div>${t.url ? `<a href="#" data-web="${esc(t.url)}">${esc(t.url)}</a>` : "—"}</div>
+          <div><div class="tenue" style="font-size:.78rem">Conectada</div>${esc(fechaLinda(t.conectada) || "—")}</div>
         </div></div>
-        <div class="pie"><span class="tenue" style="font-size:13px;flex:1">El acceso se guarda solo en esta computadora, en tu usuario de Windows.</span>
+        <div class="pie"><span class="tenue" style="font-size:.82rem;flex:1">El acceso se guarda solo en esta computadora, en tu usuario de Windows.</span>
           <button class="btn peligro-suave" data-salir>${ico("salir")} Desconectar</button></div></div>
-      <div class="tarjeta"><div class="cab">${ico("sol")}<h2>Apariencia</h2></div><div class="cuerpo">
-        <div class="pestanas">${[["sistema", "monitor", "Como Windows"], ["claro", "sol", "Claro"], ["oscuro", "luna", "Oscuro"]].map(([k, i, n]) => `<button data-tema="${k}" class="${tema === k ? "activo" : ""}">${ico(i)} ${n}</button>`).join("")}</div></div></div>
+      <div class="tarjeta"><div class="cab">${ico("sol")}<h2>Apariencia</h2></div><div class="cuerpo pila">
+        <div class="fila envolver"><div style="flex:1;min-width:200px"><strong>Tema</strong><div class="tenue" style="font-size:.82rem">Automático sigue lo que tenga elegido Windows.</div></div>${selectorTema()}</div>
+        <div class="fila envolver"><div style="flex:1;min-width:200px"><strong>Tamaño de letra</strong><div class="tenue" style="font-size:.82rem">Grande agranda toda la pantalla.</div></div>${selectorLetra()}</div></div></div>
       <div class="tarjeta"><div class="cab">${ico("carpeta")}<h2>Tus datos</h2></div><div class="cuerpo pila">
         <p class="texto-2">Copias de seguridad y configuración:</p>
         <div class="fila"><span class="mono tenue" style="flex:1;word-break:break-all">${esc(E.estado.carpeta_datos)}</span><button class="btn chico" data-carpeta>${ico("carpeta")} Abrir</button></div>
-        <p class="tenue" style="font-size:13px">Las planillas exportadas van a <span class="mono">Documentos\\${esc(document.title)}</span>.</p></div></div>
+        <p class="tenue" style="font-size:.82rem">Las planillas exportadas van a <span class="mono">Documentos\\${esc(document.title)}</span>.</p></div></div>
       <div class="tarjeta"><div class="cab">${ico("recargar")}<h2>Actualizaciones</h2><span class="espacio"></span><span id="act-insignia"></span></div>
         <div class="cuerpo pila">
-          <div class="fila"><div style="flex:1"><div class="tenue" style="font-size:12.5px">Versión instalada</div><strong>${esc(VERSION)}</strong></div>
+          <div class="fila"><div style="flex:1"><div class="tenue" style="font-size:.78rem">Versión instalada</div><strong>${esc(VERSION)}</strong></div>
             <button class="btn" id="act-buscar">${ico("recargar")} Buscar actualizaciones</button></div>
           <div id="act-texto" class="texto-2"></div>
           <label class="interruptor"><input type="checkbox" id="act-auto"><span><strong>Actualizar sola</strong> <span class="tenue">— instala las versiones nuevas apenas salen. Tarda unos segundos y la página se recarga sola.</span></span></label>
         </div></div>
       <div class="tarjeta"><div class="cuerpo fila"><img src="/web/icono.svg" width="40" height="40" alt="">
-        <div style="flex:1"><strong>${esc(document.title)}</strong> <span class="tenue">versión ${esc(VERSION)}</span><div class="tenue" style="font-size:13px">Gestor de productos para Tiendanube.</div></div>
+        <div style="flex:1"><strong>${esc(document.title)}</strong> <span class="tenue">versión ${esc(VERSION)}</span><div class="tenue" style="font-size:.82rem">Gestor de productos para Tiendanube.</div></div>
         <button class="btn" data-cerrar-app>${ico("x")} Cerrar ${esc(document.title)}</button></div></div>
     </div></div>`;
   tarjetaActualizaciones(el);
@@ -1976,7 +2228,6 @@ function paginaConfig(el) {
     } catch (e) { avisar(e.message, "error"); }
   };
   $$("[data-web]", el).forEach((a) => a.onclick = (e) => { e.preventDefault(); abrirWeb(a.dataset.web); });
-  $$("[data-tema]", el).forEach((b) => b.onclick = () => { guardado.escribir("tema", b.dataset.tema); aplicarTema(b.dataset.tema); paginaConfig(el); });
   $("[data-carpeta]", el).onclick = () => abrirRuta(E.estado.carpeta_datos);
   $("[data-salir]", el).onclick = async () => {
     if (!(await confirmar("¿Desconectar la tienda?", "La app deja de tener acceso a tu tienda en esta computadora. Tus productos no se tocan. Para volver a usarla vas a tener que conectarla de nuevo.", { texto: "Desconectar", peligro: true }))) return;
@@ -2038,7 +2289,8 @@ async function tarjetaActualizaciones(el) {
 }
 
 async function arrancar() {
-  aplicarTema(guardado.leer("tema", "sistema"));
+  aplicarTema(leerTema());
+  aplicarLetra(leerLetra());
   try { E.estado = await api("GET", "/api/estado"); } catch (e) { $("#principal").innerHTML = `<div class="pagina"><div class="aviso-caja peligro">${ico("alerta")}<div>${esc(e.message)}</div></div></div>`; return; }
   window.addEventListener("hashchange", render);
   render();
