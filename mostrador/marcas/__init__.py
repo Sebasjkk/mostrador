@@ -33,9 +33,9 @@ PARA SUMAR UNA MARCA: crear su modulo, agregarlo a LECTORES y sumar su prueba.
 
 from pathlib import Path
 
-from . import dabor, gmge, magnalum_importado, magnalum_nacional, markas, sin_lector
+from . import dabor, gmge, magnalum_importado, magnalum_nacional, markas, ronda, sin_lector
 
-LECTORES = [markas, magnalum_nacional, magnalum_importado, gmge, dabor] + sin_lector.TODAS
+LECTORES = [markas, magnalum_nacional, magnalum_importado, gmge, dabor, ronda] + sin_lector.TODAS
 MINIMO = 10          # puntaje para darla por reconocida
 # a quien escribirle cuando una marca no se puede cargar todavia
 CONTACTO = "Sebastián"

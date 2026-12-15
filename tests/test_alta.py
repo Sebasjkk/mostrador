@@ -164,6 +164,7 @@ def test_dabor_sin_cantidad_y_talle():
     ("MAGNALUM\nILUMINACION\nLOS PRECIOS SON DE CONTADO NETO MAS IVA\nOM 1010/80", "magnalum_importado"),
     ("INDICE\nARTEFACTOS ILUMINACION\nDABOR", "dabor"),
     ("Los pagos remitidos a MENTRAU S.A.", "vonderk"),
+    ("Lista de precios\nIluminación Ronda S.A. · Agüero 762, CABA · iluminacionronda.com.ar", "ronda"),
 ])
 def test_reconoce_la_marca_por_el_texto(texto, clave):
     (puntaje, m), (segundo, _) = marcas.puntajes(texto)[:2]
@@ -180,7 +181,7 @@ def test_texto_de_otra_marca_no_se_reconoce():
 DOCS = Path(r"E:\herramienta imperio iluminacion\Documentos por proveedor")
 ARCHIVOS = sorted(p for p in DOCS.rglob("*") if p.suffix.lower() in (".pdf", ".xlsx")) if DOCS.exists() else []
 ESPERADO = [("markas", "MARKAS"), ("magnalum_importado", "MAGNALUM IMPORTADO"), ("magnalum_nacional", "MAGNALUM NACIONAL"),
-            ("gmge", "GMGE"), ("dabor", "DABOR"), ("vonderk", "VONDERK"), ("vonderk", "LISTA DE PRECIOS - "),
+            ("gmge", "GMGE"), ("dabor", "DABOR"), ("ronda", "RONDA"), ("vonderk", "VONDERK"), ("vonderk", "LISTA DE PRECIOS - "),
             ("leuk", "LEUK"), ("ara", "ARA "), ("delta", "DELTA"), ("imdi", "IMDI"), ("nikel", "NIKEL"),
             ("perfecta", "PERFECTA"), ("fiumine", "FIUMINE")]
 

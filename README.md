@@ -40,7 +40,7 @@ que reconoce la marca por lo que dice el archivo (no por su nombre). Si no la re
 reconoce pero todavía no tiene lector, la app le pide a la persona que mande el archivo para
 sumarlo; cuando se agrega el lector, le llega con la actualización automática.
 
-Hoy cargan productos: **Markas, Magnalum (nacional e importado), GMGE y Dabor**. Se reconocen
+Hoy cargan productos: **Markas, Magnalum (nacional e importado), GMGE, Dabor y Ronda**. Se reconocen
 pero todavía no cargan: Leuk, Ara, Delta, Vonderk, IMDI, Nikel, Perfecta y Fiumine.
 
 Todas las marcas siguen las mismas reglas (`alta.py`): una publicación por diseño (las formas,
