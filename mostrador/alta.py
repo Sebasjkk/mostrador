@@ -22,6 +22,7 @@ LAS REGLAS (las mismas para todas las marcas)
 """
 
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -30,6 +31,7 @@ from .precios import aplicar_regla
 from .productos import compacto, nombre, sin_tildes, slug
 
 NOTA = "<p>El precio varía según el tamaño o color elegido.</p>"
+NOTA_CONTROL = "<p><strong>Incluye control remoto.</strong></p>"
 CATEGORIA_DE_TIPO = {"colgante": "colgantes", "plafon": "plafones", "aplique": "apliques",
                      "mesa": "lamparas de mesa", "pie": "lamparas de pie", "embutido": "embutidos",
                      "spot": "spots", "espejo": "espejos"}
@@ -99,6 +101,8 @@ def _publicacion(n, d, categorias, regla, nombres_tienda, descartados=frozenset(
     fotos_p = list(dict.fromkeys([v["foto"] for v in vs if v.get("foto")][:1] + list(d.get("fotos") or [])
                                  + [v["foto"] for v in vs if v.get("foto")]))
     desc = d.get("descripcion") or ""
+    if all(re.search(r"control remoto", v.get("detalle") or "", re.I) for v in vs) and "control remoto" not in desc[:200].lower():
+        desc = NOTA_CONTROL + desc
     if len(vs) > 1:
         desc += NOTA
     motivo = ("No es una luminaria o no se reconoce el tipo" if not d.get("tipo")

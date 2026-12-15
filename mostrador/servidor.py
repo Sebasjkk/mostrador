@@ -364,15 +364,42 @@ def crear_app(actualizador=None, al_cerrar=None):
         por_id = {p["id"]: p for p in est.productos}
         elegidos = [por_id[i] for i in ids if i in por_id]
         titulos = {"publicar": "Publicar", "ocultar": "Ocultar", "infinito": "Stock infinito",
-                   "precio": "Ajustar precios", "borrar": "Borrar productos"}
+                   "precio": "Ajustar precios", "borrar": "Borrar productos", "categoria": "Cambiar categoría"}
         if accion not in titulos:
             raise ValueError("Acción desconocida.")
         pct = float(d.get("pct") or 0)
         paso = float(d.get("redondeo") or 0)
+        modo = d.get("modo") or "mover"          # categoria: mover | agregar | sacar
+        padres = {c["id"]: c.get("parent") for c in est.categorias}
+        if accion == "categoria":
+            cat = int(d.get("categoria") or 0)
+            if cat not in padres or modo not in ("mover", "agregar", "sacar"):
+                raise ValueError("Elegí una categoría.")
+
+        def con_padres(cid):
+            salida = []
+            while cid and cid not in salida:
+                salida.append(cid)
+                cid = padres.get(cid)
+            return salida
+
+        def nuevas_categorias(p):
+            actuales = [c["id"] for c in p.get("categories") or []]
+            if modo == "mover":
+                return sorted(con_padres(cat))
+            if modo == "agregar":
+                return sorted(set(actuales) | set(con_padres(cat)))
+            # sacar: la categoria y sus subcategorias; el padre queda si le queda otra hija
+            hijas = {cat} | {c for c in padres if cat in con_padres(c)}
+            quedan = [c for c in actuales if c not in hijas]
+            # los padres de la que se saca quedan solo si otra categoria del producto cuelga de ellos
+            arriba = set(con_padres(cat)[1:])
+            quedan = [c for c in quedan if c not in arriba or any(c in con_padres(o)[1:] for o in quedan)]
+            return sorted({x for c in quedan for x in con_padres(c)})
 
         def trabajo(t):
             resp = None
-            if accion in ("precio", "borrar", "infinito"):
+            if accion in ("precio", "borrar", "infinito", "categoria"):
                 t.avance(0, len(elegidos), "Guardando respaldo…")
                 frescos = [tn.producto(p["id"]) for p in elegidos]
                 resp = respaldos.crear(frescos, f"antes de {titulos[accion].lower()}")
@@ -398,6 +425,10 @@ def crear_app(actualizador=None, al_cerrar=None):
                                 tn.actualizar_variante(p["id"], v["id"], {"price": nuevo})
                     elif accion == "borrar":
                         tn.delete(f"products/{p['id']}")
+                    elif accion == "categoria":
+                        nuevas = nuevas_categorias(p)
+                        if nuevas != sorted(c["id"] for c in p.get("categories") or []):
+                            tn.put(f"products/{p['id']}", {"categories": nuevas})
                     hechos += 1
                     t.anotar(f"✓ {nombre(p)}")
                 except Exception as e:      # noqa: BLE001

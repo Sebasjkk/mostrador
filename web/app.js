@@ -680,6 +680,7 @@ function dibujarMasiva() {
     <button class="btn" data-m="ocultar">${ico("ojoNo")} Ocultar</button>
     <button class="btn" data-m="precio">${ico("porcentaje")} Ajustar precio</button>
     <button class="btn" data-m="infinito">${ico("infinito")} Stock infinito</button>
+    <button class="btn" data-m="categoria">${ico("carpeta")} Categoría</button>
     <button class="btn peligro-suave" data-m="borrar">${ico("basura")} Borrar</button>
     <button class="btn icono fantasma" data-m="limpiar" title="Quitar la selección">${ico("x")}</button></div>`;
   $$("[data-m]", c).forEach((b) => b.onclick = () => accionMasiva(b.dataset.m, ids));
@@ -705,6 +706,25 @@ async function accionMasiva(accion, ids) {
        <div class="aviso-caja" style="margin-top:14px">${ico("info")}<div>Antes se guarda un respaldo con todos sus datos. Si solo querés que no se vean, usá <strong>Ocultar</strong>.</div></div>`,
       { texto: `Sí, borrar ${n}`, peligro: true });
     if (!ok) return;
+  } else if (accion === "categoria") {
+    const cats = E.paquete.categorias || [];
+    if (!cats.length) return avisar("Tu tienda todavía no tiene categorías.", "error");
+    const r = await modal({
+      titulo: "Cambiar categoría", icono: "carpeta", ancho: false,
+      html: `<div class="pila"><p>${plural(n, "producto elegido", "productos elegidos")}:</p>${listaHtml}
+        <div class="campo"><label>Qué hacer</label>
+          <label class="interruptor"><input type="radio" name="m-modo" value="mover" checked><span><strong>Mover a</strong> esta categoría (deja de estar en las demás)</span></label>
+          <label class="interruptor"><input type="radio" name="m-modo" value="agregar"><span><strong>Agregar a</strong> esta categoría (sigue también en las que está)</span></label>
+          <label class="interruptor"><input type="radio" name="m-modo" value="sacar"><span><strong>Sacar de</strong> esta categoría</span></label></div>
+        <div class="campo"><label for="m-cat">Categoría</label><select class="input" id="m-cat">${cats.map((c) => `<option value="${c.id}">${esc(c.camino)}</option>`).join("")}</select>
+          <span class="ayuda">Si elegís una subcategoría (Exterior › Apliques), también queda en la de arriba (Exterior).</span></div></div>`,
+      botones: [{ texto: "Cancelar", valor: null }, {
+        texto: "Aplicar", clase: "primario",
+        valor: (m) => ({ categoria: +$("#m-cat", m).value, modo: $("input[name=m-modo]:checked", m).value }),
+      }],
+    });
+    if (!r) return;
+    extra = r;
   } else if (accion === "precio") {
     const r = await modal({
       titulo: "Ajustar precios", icono: "porcentaje", ancho: false,
@@ -737,7 +757,7 @@ async function accionMasiva(accion, ids) {
   }
   try {
     const { tarea } = await api("POST", "/api/masivo", { accion, ids, ...extra });
-    const titulos = { publicar: "Publicando", ocultar: "Ocultando", infinito: "Poniendo stock infinito", precio: "Ajustando precios", borrar: "Borrando" };
+    const titulos = { publicar: "Publicando", ocultar: "Ocultando", infinito: "Poniendo stock infinito", precio: "Ajustando precios", borrar: "Borrando", categoria: "Cambiando la categoría de" };
     const t = await seguirTarea(tarea, `${titulos[accion]} ${plural(n, "producto", "productos")}`, {
       exito: (r) => `Listo: ${plural(r.hechos, "producto actualizado", "productos actualizados")}.`,
     });

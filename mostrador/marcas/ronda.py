@@ -42,7 +42,8 @@ def leer_pdf(ruta, avance=None):
             cods = sorted((w for w in ws if 110 <= w["x0"] < 210 and CODIGO.match(w["text"])), key=lambda w: w["top"])
             for i, c in enumerate(cods):
                 desde = c["top"] - 14
-                hasta = cods[i + 1]["top"] - 14 if i + 1 < len(cods) else pg.height
+                # el ultimo renglon de la pagina termina a dos lineas de su codigo (abajo esta el pie)
+                hasta = cods[i + 1]["top"] - 14 if i + 1 < len(cods) else c["top"] + 24
                 desc = [w for w in ws if 205 <= w["x0"] < 470 and desde <= w["top"] < hasta]
                 desc = " ".join(w["text"] for w in sorted(desc, key=lambda w: (round(w["top"]), w["x0"])))
                 precio = [w for w in ws if w["x0"] >= 470 and abs(w["top"] - c["top"]) < 14

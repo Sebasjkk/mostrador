@@ -11,7 +11,7 @@ Todo se prueba antes de aplicar, y antes de cada cambio masivo se guarda un resp
 | | |
 |---|---|
 | **Inicio** | Resumen de la tienda y lo que hay que revisar: productos sin precio, sin fotos, sin stock, sin categoría o sin descripción. |
-| **Productos** | La tienda entera con búsqueda y filtros. Editar nombre, marca, precios, precio promocional, stock y SKU de cada variante. Acciones en masa: publicar, ocultar, stock infinito, ajustar precio en %, borrar. |
+| **Productos** | La tienda entera con búsqueda y filtros. Editar nombre, marca, precios, precio promocional, stock y SKU de cada variante. Acciones en masa: publicar, ocultar, stock infinito, ajustar precio en %, mover/agregar/sacar de una categoría, borrar. |
 | **Nuevo producto** | Hasta 3 desplegables (color, tamaño…) con todas las combinaciones, precio y stock por variante, categorías y fotos arrastrando. La foto principal se sube cuadrada 1280×1280 para que la grilla de la tienda quede pareja. |
 | **Cargar marca** | Se sube la lista del proveedor (PDF o Excel): la app reconoce de qué marca es, busca los productos que todavía no están en la tienda y los arma con fotos, desplegables de Tamaño y Color, precio con tu margen y categoría. Se revisa todo antes de cargar. |
 | **Actualizar precios** | Se sube la lista del proveedor (Excel, CSV o PDF) y se calcula el precio de venta con descuentos en cascada, margen, IVA, dólar y redondeo. Muestra qué sube, qué baja y cuánto, y avisa de los cambios sospechosos. |

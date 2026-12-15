@@ -76,6 +76,12 @@ def test_nota_de_precio_solo_con_varias_variantes():
     assert uno["atributos"] == []
 
 
+def test_aclara_el_control_remoto():
+    con, sin = armar(diseno("Plafón A", "plafon", [var("A1", 1, detalle="Plafón LED 35W con control remoto")]),
+                     diseno("Plafón B", "plafon", [var("B1", 1, detalle="Plafón LED 35W")]))
+    assert con["descripcion"].startswith(alta.NOTA_CONTROL) and "control remoto" not in sin["descripcion"]
+
+
 def test_categoria_del_tipo_con_su_padre():
     p, = armar(diseno("Colgante A", "colgante", [var("A", 1)]))
     assert p["categorias"] == [1, 2]
