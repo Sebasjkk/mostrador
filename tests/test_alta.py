@@ -198,3 +198,33 @@ def test_detecta_las_listas_reales(archivo):
     esperado = next((c for c, pref in ESPERADO if archivo.name.upper().startswith(pref)), None)
     m = marcas.detectar(archivo)
     assert (marcas.clave(m) if m else None) == esperado
+
+
+class _TiendaFalsa:
+    def post(self, ruta, cuerpo):
+        return {"id": 7, "variants": [{"id": 70 + i, "sku": v["sku"]} for i, v in enumerate(cuerpo["variants"])]}
+
+
+class _TareaFalsa:
+    def anotar(self, linea):
+        pass
+
+
+@pytest.mark.parametrize("marca,esperado", [
+    ("Magnalum", ["original", "portada", "original"]),      # la foto de la marca primera
+    ("Markas", ["portada", "original", "original"]),        # la recortada sobre gris primera
+])
+def test_orden_de_fotos_por_marca(monkeypatch, marca, esperado):
+    subidas = []
+
+    def subir(tn, pid, datos, nombre="", posicion=None, normalizar_esta=None):
+        subidas.append((posicion, "portada" if datos == b"gris" else "original"))
+        return {"id": 100 + posicion}
+    monkeypatch.setattr(alta, "_bytes", lambda f: f.encode())
+    monkeypatch.setattr(alta.fotos, "subir", subir)
+    monkeypatch.setattr(alta.portadas, "portada", lambda datos: (b"gris", True))
+    p = {"nombre": "Lámpara", "descripcion": "", "fotos": ["a.jpg", "b.jpg"],
+         "variantes": [{"codigo": "X1", "precio": 10, "precio_lista": 5, "valores": [], "foto": "a.jpg"}]}
+    r = alta._crear_una(_TiendaFalsa(), p, marca, _TareaFalsa())
+    assert [s for _, s in sorted(subidas)] == esperado
+    assert r["fotos"] == 3

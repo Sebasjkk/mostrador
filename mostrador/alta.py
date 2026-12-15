@@ -15,7 +15,8 @@ LAS REGLAS (las mismas para todas las marcas)
       entienden ("Ø40 cm · 24W", "6 luces"), nunca el codigo.
     - La variante mas barata va primera (es el precio que muestra la tarjeta
       de la tienda) y su foto es la portada.
-    - La portada va recortada sobre gris piedra (portadas.py).
+    - La portada va recortada sobre gris piedra (portadas.py), salvo las marcas
+      de ORIGINAL_PRIMERO (Magnalum), que van con su foto original primera.
     - Si hay mas de una variante, la descripcion termina con
       "El precio varía según el tamaño o color elegido."
     - Sin foto, el producto se crea oculto para completarlo a mano.
@@ -176,6 +177,11 @@ def _bytes(foto):
     return Path(foto).read_bytes()
 
 
+# Marcas cuya foto original queda de portada: Magnalum son casi todas de cristal
+# sobre fondo negro y en el gris piedra el cristal se pierde.
+ORIGINAL_PRIMERO = {"Magnalum"}
+
+
 def crear(tn, publicaciones, tarea, marca, ocultos=False):
     """Crea las publicaciones en la tienda. Devuelve {creados, errores, registro}.
     ocultos: se crean sin publicar, para revisarlos en la tienda antes."""
@@ -218,6 +224,18 @@ def _crear_una(tn, p, marca, tarea, ocultos=False):
     id_de_foto, gris, pos = {}, False, 1
     for i, (origen, datos) in enumerate(datos_fotos):
         try:
+            if i == 0 and marca in ORIGINAL_PRIMERO:
+                # la foto original de la marca va primera y la recortada sobre gris despues
+                r = fotos.subir(tn, pid, datos, f"{slug(p['nombre'], 40)}-{pos}.jpg", posicion=pos,
+                                normalizar_esta=True)
+                id_de_foto[origen] = r["id"]
+                pos += 1
+                tapa, gris = portadas.portada(datos)
+                if gris:
+                    fotos.subir(tn, pid, tapa, f"{slug(p['nombre'], 40)}-portada.jpg", posicion=pos,
+                                normalizar_esta=False)
+                    pos += 1
+                continue
             if i == 0:
                 # la portada (de la variante mas barata) y, si quedo sobre gris, la original despues
                 tapa, gris = portadas.portada(datos)
