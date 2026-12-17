@@ -8,7 +8,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mostrador import alta, marcas  # noqa: E402
-from mostrador.marcas import comun, dabor, gmge  # noqa: E402
+from mostrador.marcas import comun, dabor, gmge, ronda  # noqa: E402
 
 REGLA = {"descuentos": [], "multiplicador": 1, "redondeo": 0}
 CATS = [{"id": 1, "name": {"es": "Interior"}, "parent": 0},
@@ -161,6 +161,49 @@ def test_dabor_sin_cantidad_y_talle():
     assert dabor.sin_cantidad("DAKAR-PS (1u)") == "DAKAR-PS"
     assert dabor.talle_de("DAKAR-PS") == "Chico" and dabor.talle_de("ARCILA-L") == "Grande"
     assert dabor.talle_de("EMBU-8") == ""
+
+
+@pytest.mark.parametrize("texto,esperado", [
+    ("Ø: 60cm + 40cm", "Ø60+40 cm"), ("Ø:85cm H:85cm", "Ø85 cm"), ("L: 40cm A:40cm", "40×40 cm"),
+    ("L:48cm H:10cm A:35cm", "48×35 cm"), ("H:170cm", "alto 170 cm"), ("", "")])
+def test_ronda_medida(texto, esperado):
+    assert ronda._medida(texto) == esperado
+
+
+def test_ronda_colores_de_un_codigo_sin_color():
+    assert ronda._colores("BEIGE, BLANCO O NEGRO") == ["beige", "blanco", "negro"]
+    assert ronda._colores("NEGRO/MADERA") == []          # es un solo acabado
+    assert ronda._colores("CROMO") == []
+
+
+def test_ronda_redondos_aparte_de_cuadrados():
+    f = lambda cod, med: {"codigo": cod, "redondo": "Ø" in med, "cuadrado": ronda._cuadrado(med),  # noqa: E731
+                          "ancho": ronda._ancho(med), "sin_medida": not med}
+    g = ronda._por_forma({("Plafón Patagonia", "plafon"): [f("8500cr", "Ø:40cm"), f("8545cr", "L:40cm A:40cm"),
+                                                              f("8542cr", "L:25cm A:15,5cm")]})
+    assert {k[0]: [x["codigo"] for x in v] for k, v in g.items()} == {
+        "Plafón Patagonia redondo": ["8500cr"], "Plafón Patagonia cuadrado": ["8545cr", "8542cr"]}
+    g = ronda._por_forma({("Colgante Lio", "colgante"): [f("20813bl", "Ø:30cm"), f("20823bl", "L:73cm A:10cm")]})
+    assert sorted(k[0] for k in g) == ["Colgante Lio lineal", "Colgante Lio redondo"]
+
+
+LISTA_RONDA = Path(r"E:\herramienta imperio iluminacion\Documentos por proveedor\Marcha iluminacion"
+                   r"\RONDA 05-05-2026 -20% X1.70 GANANCIA.pdf")
+
+
+@pytest.mark.skipif(not LISTA_RONDA.exists(), reason="la lista completa de Ronda no esta en esta PC")
+def test_ronda_lista_completa():
+    assert ronda.es_tabla(LISTA_RONDA)
+    filas = {f["codigo"]: f for f in ronda.leer_tabla(LISTA_RONDA)}
+    # "2010 ... BEIGE, BLANCO O NEGRO" -> un codigo por color, como en la web
+    assert {c: filas[c]["precio_lista"] for c in ("2010bg", "2010bl", "2010ne")} == dict.fromkeys(
+        ("2010bg", "2010bl", "2010ne"), 521600)
+    assert filas["2010ne"]["linea"] == "Mandala" and filas["2010ne"]["luces"] == "8 luces"
+    assert filas["731360ne"]["medida"] == "Ø60+40 cm" and filas["731360ne"]["precio_lista"] == 319500
+    # en las paginas con otras columnas (ECO, CROM, DROP) tambien
+    assert filas["1503ne"]["medida"] == "70×10 cm" and filas["1503ne"]["luces"] == "5 luces"
+    # "CROMO CADA PLAQUETA DE 6.8W": el color es cromo
+    assert filas["8500cr"]["color"] == "Cromo" and "cromo, cada plaqueta" in filas["8500cr"]["desc"]
 
 
 @pytest.mark.parametrize("texto,clave", [
